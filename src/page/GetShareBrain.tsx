@@ -22,7 +22,6 @@ const GetShareBrain = () => {
       setContent(response.data.data);
       setLoading(false);
     } catch (e: any) {
-      // console.log(e);
       toast.error(e.response.data.message || "Something went wrong");
     }
     setLoading(false);

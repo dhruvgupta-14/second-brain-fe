@@ -4,6 +4,17 @@ import axios from "axios";
 interface FloatingChatProps {
   setContent: React.Dispatch<React.SetStateAction<string[]>>;
 }
+interface ParsedEntry {
+  title: string;
+  link: string | null;
+  tags: string[];
+}
+interface Message {
+  id: number;
+  type: 'user' | 'bot';
+  content: string;
+  timestamp: Date;
+}
 const FloatingChat = (props: FloatingChatProps) => {
   const apiKey = import.meta.env.VITE_API_KEY;
   const [isOpen, setIsOpen] = useState(false);
@@ -31,20 +42,6 @@ const FloatingChat = (props: FloatingChatProps) => {
   const toggleChat = () => {
     setIsOpen((prev) => !prev);
   };
-
-  // Type definitions
-  interface ParsedEntry {
-    title: string;
-    link: string | null;
-    tags: string[];
-  }
-
-  interface Message {
-    id: number;
-    type: 'user' | 'bot';
-    content: string;
-    timestamp: Date;
-  }
 
   // Enhanced parsing function for AI responses
   const parseAIResponse = (aiResponse: string): ParsedEntry[] => {

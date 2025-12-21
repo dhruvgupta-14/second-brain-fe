@@ -1,255 +1,226 @@
 import { useState, useEffect, useRef, useContext } from 'react';
-import { Send,Search } from 'lucide-react';
+import { Send, Search } from 'lucide-react';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 import Sidebar from '../component/Sidebar';
 
-interface MessagePayload {
+// --- Chat Service ---
+type MessagePayload = {
   senderId: string;
   receiverId: string;
   message: string;
-}
-class ChatService {
-  private ws: WebSocket | null = null;
-  private messageHandlers: ((msg: MessagePayload) => void)[] = [];
-  private typingHandlers: ((data: any) => void)[] = [];
-  private connectionHandlers: ((connected: boolean) => void)[] = [];
+  createdAt?: string;
+};
+
+type Handler<T> = (data: T) => void;
+
+const chatService = {
+  ws: null as WebSocket | null,
+  messageHandlers: [] as Handler<MessagePayload>[],
+  typingHandlers: [] as Handler<any>[],
+  connectionHandlers: [] as Handler<boolean>[],
+  userId: '',
 
   connect(userId: string, wsUrl = 'ws://localhost:3000') {
-    this.ws = new WebSocket(wsUrl);
-    this.ws.onopen = () => {
-      this.send({ type: 'auth', userId });
-      this.connectionHandlers.forEach(handler => handler(true));
+    chatService.userId = userId;
+    chatService.ws = new WebSocket(wsUrl);
+
+    chatService.ws.onopen = () => {
+      chatService.send({ type: 'auth', userId });
+      chatService.connectionHandlers.forEach((handler) => handler(true));
     };
 
-    this.ws.onmessage = (event) => {
+    chatService.ws.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        switch (data.type) {
-          case 'new_message':
-            this.messageHandlers.forEach(handler => handler(data.data));
-            break;
-          case 'typing':
-            this.typingHandlers.forEach(handler => handler(data));
-            break;
-          case 'auth_success':
-            // console.log('Authentication successful');
-            break;
+        if (data.type === 'message') {
+          chatService.messageHandlers.forEach((handler) =>
+            handler({ senderId: data.from, receiverId: chatService.userId, message: data.message, createdAt: data.createdAt })
+          );
+        } else if (data.type === 'typing') {
+          chatService.typingHandlers.forEach((handler) => handler(data));
         }
-      } catch (error) {
-        console.error('Error parsing message:', error);
+      } catch (err) {
+        console.error('WebSocket error:', err);
       }
     };
 
-    this.ws.onclose = () => {
-      // console.log('Disconnected from WebSocket');
-      this.connectionHandlers.forEach(handler => handler(false));
-      setTimeout(() => this.connect(userId, wsUrl), 3000);
+    chatService.ws.onclose = () => {
+      chatService.connectionHandlers.forEach((handler) => handler(false));
+      setTimeout(() => chatService.connect(userId, wsUrl), 3000);
     };
 
-    this.ws.onerror = (error) => {
-      console.error('WebSocket error:', error);
-    };
-  }
+    chatService.ws.onerror = (err) => console.error('WebSocket error:', err);
+  },
 
   send(message: any) {
-    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      this.ws.send(JSON.stringify(message));
+    if (chatService.ws?.readyState === WebSocket.OPEN) {
+      chatService.ws.send(JSON.stringify(message));
     }
-  }
+  },
+
+  sendMessage(receiverId: string, message: string) {
+    chatService.send({ type: 'message', receiverId, message });
+  },
 
   sendTyping(receiverId: string, isTyping: boolean) {
-    this.send({ type: 'typing', receiverId, isTyping });
-  }
+    chatService.send({ type: 'typing', receiverId, isTyping });
+  },
 
-  onMessage(handler: (msg: MessagePayload) => void) {
-    this.messageHandlers.push(handler);
-  }
+  onMessage(handler: Handler<MessagePayload>) {
+    chatService.messageHandlers.push(handler);
+  },
 
-  onTyping(handler: (data: any) => void) {
-    this.typingHandlers.push(handler);
-  }
+  onTyping(handler: Handler<any>) {
+    chatService.typingHandlers.push(handler);
+  },
 
-  onConnection(handler: (connected: boolean) => void) {
-    this.connectionHandlers.push(handler);
-  }
+  onConnection(handler: Handler<boolean>) {
+    chatService.connectionHandlers.push(handler);
+  },
 
   disconnect() {
-    if (this.ws) {
-      this.ws.close();
-      this.ws = null;
+    if (chatService.ws) {
+      chatService.ws.close();
+      chatService.ws = null;
     }
   }
-}
+};
 
+// --- ChatApp Component ---
 const ChatApp = () => {
-  const apiKey = import.meta.env.VITE_API_KEY
-  const [conversations, setConversations] = useState<any[]>([]);//user list
-  const [activeConversation, setActiveConversation] = useState<any>(null);// current conversation 
+  const apiKey = import.meta.env.VITE_API_KEY;
+  const { userId } = useContext(AuthContext);
+
+  const [conversations, setConversations] = useState<any[]>([]);
+  const [activeConversation, setActiveConversation] = useState<any | null>(null);
   const [messages, setMessages] = useState<any[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  // const [otherUserTyping, setOtherUserTyping] = useState(false);
+  const [otherUserTyping, setOtherUserTyping] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');// search user
-  const [isExpanded, setIsExpanded] = useState(false); // sidebar
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isExpanded, setIsExpanded] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
-  const chatService = useRef(new ChatService());
   const typingTimer = useRef<any>(null);
-  const { userId } = useContext(AuthContext) // receive mine userId
 
   useEffect(() => {
-    const initializeChat = async () => {
+    const init = async () => {
       try {
-        // fetch active users
-        const response = await axios.get(`${apiKey}/conversation`, { withCredentials: true });
-        const data = response.data;
-        console.log(response)
+        const { data } = await axios.get(`${apiKey}/conversation`, { withCredentials: true });
         setConversations(data.data);
-        if (!activeConversation) {
-          setActiveConversation(data.data[0]);
-        }
-        // connect you with ws by sending message
-        chatService.current.connect(userId); // connect
-        chatService.current.onMessage((message) => {
-          setMessages(prev => [...prev, message]);
+        setActiveConversation(data.data[0]);
+
+        chatService.connect(userId);
+        chatService.onMessage((message) => {
+          if (
+            (activeConversation && message.senderId === activeConversation._id) ||
+            (activeConversation && message.receiverId === activeConversation._id)
+          ) {
+            setMessages((prev) => [...prev, message]);
+          }
         });
-
-        // chatService.current.onTyping((data) => {
-        //   if (activeConversation && data.senderId === activeConversation.user._id) {
-        //     setOtherUserTyping(data.isTyping);
-        //   }
-        // });
-
-        chatService.current.onConnection((connected) => {
-          setIsConnected(connected);
+        chatService.onTyping((data) => {
+          if (data.senderId === activeConversation?._id) {
+            setOtherUserTyping(data.isTyping);
+          }
         });
-
-        setLoading(false);
-      } catch (error) {
-        console.error('Error initializing chat:', error);
+        chatService.onConnection(setIsConnected);
+      } catch (err) {
+        console.error('Init failed:', err);
+      } finally {
         setLoading(false);
       }
     };
-
-    initializeChat();
-
-    return () => {
-      chatService.current.disconnect();
-    };
+    init();
+    return () => chatService.disconnect();
   }, []);
 
-
   useEffect(() => {
-    if (activeConversation) {
-      loadMessages(activeConversation._id);
-    }
+    if (activeConversation) loadMessages(activeConversation._id);
   }, [activeConversation]);
 
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+  useEffect(() => scrollToBottom(), [messages]);
 
-  const loadMessages = async (userId: string) => {
+  const loadMessages = async (otherUserId: string) => {
     try {
-      const res = await axios.get(`${apiKey}/message/${userId}`, {
-        withCredentials: true
-      });
-      const data = res.data;
-      // console.log(res)
-      if (data.success) {
-        setMessages(data.data);
-      }
-    } catch (error) {
-      console.error('Error loading messages:', error);
+      const res = await axios.get(`${apiKey}/message/${otherUserId}`, { withCredentials: true });
+      if (res.data.success) setMessages(res.data.data);
+    } catch (err) {
+      console.error('Message load error:', err);
     }
   };
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const scrollToBottom = () => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
 
-  const handleSendMessage = async () => {
+  const handleSendMessage = () => {
     if (!newMessage.trim() || !activeConversation) return;
-
-    try {
-      const res = await axios.post(`${apiKey}/chat`, {
-        receiverId: activeConversation._id,
-        message: newMessage,
-      }, { withCredentials: true });
-
-      const data = res.data;
-      if (data.success) {
-        setMessages(prev => [...prev, data.data]);
-        setNewMessage('');
-        stopTyping();
-      }
-    } catch (error) {
-      console.error('Error sending message:', error);
-    }
+    chatService.sendMessage(activeConversation._id, newMessage);
+    setMessages((prev) => [...prev, { senderId: userId, receiverId: activeConversation._id, message: newMessage, createdAt: new Date().toISOString() }]);
+    setNewMessage('');
+    stopTyping();
   };
 
   const handleTyping = (e: any) => {
     setNewMessage(e.target.value);
-    if (!isTyping && activeConversation) {
+    if (!isTyping) {
       setIsTyping(true);
-      chatService.current.sendTyping(activeConversation._id, true);
+      chatService.sendTyping(activeConversation?._id, true);
     }
     if (typingTimer.current) clearTimeout(typingTimer.current);
     typingTimer.current = setTimeout(stopTyping, 1000);
   };
 
   const stopTyping = () => {
-    if (isTyping && activeConversation) {
+    if (isTyping) {
       setIsTyping(false);
-      chatService.current.sendTyping(activeConversation._id, false);
+      chatService.sendTyping(activeConversation?._id, false);
     }
-    if (typingTimer.current) clearTimeout(typingTimer.current);
   };
 
-
-
-  const filteredConversations = conversations.filter(conv =>
-    conv.username.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredConversations = conversations.filter((c) =>
+    c.username.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  if (loading) {
-    return <div className="flex items-center justify-center h-screen bg-gray-100">Loading...</div>;
-  }
+  if (loading) return <div className="flex items-center justify-center h-screen">Loading...</div>;
 
   return (
-    <div className='h-screen overflow-hidden flex flex-col'>
+    <div className="h-screen overflow-hidden flex flex-col">
       <Sidebar expanded={isExpanded} setExpanded={setIsExpanded} />
 
-      <header className='fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm'>
-        <div className='max-w-7xl mx-auto px-6 py-4'>
-          <div className='flex items-center justify-between'>
+      <header className="fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
             {/* Logo and Title Section */}
-            <div className='flex items-center gap-4'>
-              <div className='relative group'>
-                <div className='absolute -inset-1 bg-gradient-to-r from-purple-600 to-blue-600 rounded-2xl blur opacity-30 group-hover:opacity-50 transition duration-300'></div>
+            <div className="flex items-center gap-4">
+              <div className="relative group">
+                <div className="absolute -inset-1 bg-gradient-to-r from-purple-600 to-blue-600 rounded-2xl blur opacity-30 group-hover:opacity-50 transition duration-300"></div>
                 <img
                   src="/logo.png"
                   alt="Second Brain Logo"
-                  className='relative w-12 h-12 rounded-2xl object-cover shadow-lg ring-1 ring-white/20'
+                  className="relative w-12 h-12 rounded-2xl object-cover shadow-lg ring-1 ring-white/20"
                 />
               </div>
-              <div className='flex flex-col'>
-                <h1 className='font-bold text-xl bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent'>
+              <div className="flex flex-col">
+                <h1 className="font-bold text-xl bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
                   Second Brain
                 </h1>
-                <p className='text-xs text-slate-500 font-medium hidden sm:block'>Your personal knowledge hub</p>
+                <p className="text-xs text-slate-500 font-medium hidden sm:block">
+                  Your personal knowledge hub
+                </p>
               </div>
             </div>
           </div>
         </div>
       </header>
 
-      <div className={`flex-1 transition-all duration-300 ${isExpanded ? 'lg:ml-64' : 'lg:ml-16'} pt-16 pb-16 overflow-hidden`}>
-        <div className="h-full flex ">
+      <div
+        className={`flex-1 transition-all duration-300 ${isExpanded ? 'lg:ml-64' : 'lg:ml-16'} pt-16 pb-16 overflow-hidden`}
+      >
+        <div className="h-full flex">
           {/* Sidebar */}
-          <div className="w-1/3 bg-white border-r border-gray-200 flex flex-col h-full mt-4 ">
+          <div className="w-1/3 bg-white border-r border-gray-200 flex flex-col h-full mt-4">
             {/* Header */}
             <div className="p-4 border-b border-gray-200 flex-shrink-0">
               <h1 className="text-xl font-semibold text-gray-800">Messages</h1>
@@ -281,34 +252,29 @@ const ChatApp = () => {
                 <div
                   key={conversation._id}
                   onClick={() => setActiveConversation(conversation)}
-                  className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${activeConversation?._id === conversation._id ? 'bg-blue-50 border-l-4 border-l-blue-500' : ''
+                  className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${activeConversation?._id === conversation._id
+                      ? 'bg-blue-50 border-l-4 border-l-blue-500'
+                      : ''
                     }`}
                 >
                   <div className="flex items-center space-x-3">
                     <div className="relative">
-                      {
-                        conversation.avatar.length == 0 ? (
-                          <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold">
-                            {conversation.username.charAt(0).toUpperCase()}
-                          </div>
-                        ) : (
-                          <img src={conversation.avatar} className='w-10 h-10  rounded-full flex items-center justify-center' />
-                        )
-                      }
+                      {conversation.avatar?.length === 0 ? (
+                        <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold">
+                          {conversation.username.charAt(0).toUpperCase()}
+                        </div>
+                      ) : (
+                        <img
+                          src={conversation.avatar}
+                          className="w-10 h-10 rounded-full flex items-center justify-center"
+                        />
+                      )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
-                        <h3 className="font-medium text-gray-900 truncate">{conversation.firstName}</h3>
-                        <span className="text-xs text-gray-500">
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm text-gray-600 truncate">{conversation.lastMessage.message}</p>
-                        {conversation.unreadCount > 0 && (
-                          <span className="inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-red-500 rounded-full">
-                            {conversation.unreadCount}
-                          </span>
-                        )}
+                        <h3 className="font-medium text-gray-900 truncate">
+                          {conversation.firstName}
+                        </h3>
                       </div>
                     </div>
                   </div>
@@ -349,13 +315,11 @@ const ChatApp = () => {
                     <p className="text-center text-sm text-gray-500">No messages yet</p>
                   ) : (
                     messages.map((message) => {
-                      // Handle different possible data structures
-                      const senderId = message.senderId._id;
-                      const currentUserId = userId;
-                      const isMyMessage = String(senderId) === String(currentUserId);
+                      const senderId = message.senderId?._id || message.senderId;
+                      const isMyMessage = String(senderId) === String(userId);
                       return (
                         <div
-                          key={message._id}
+                          key={message._id || Math.random()}
                           className={`flex ${isMyMessage ? 'justify-end' : 'justify-start'}`}
                         >
                           <div
@@ -365,11 +329,6 @@ const ChatApp = () => {
                               }`}
                           >
                             <p className="text-sm break-words">{message.message}</p>
-                            <p
-                              className={`text-xs mt-1 ${isMyMessage ? 'text-blue-100' : 'text-gray-500'
-                                }`}
-                            >
-                            </p>
                           </div>
                         </div>
                       );
@@ -379,7 +338,7 @@ const ChatApp = () => {
                 </div>
 
                 {/* Message Input */}
-                <div className="bg-white p-4 border-t border-gray-200 flex-shrink-0 ">
+                <div className="bg-white p-4 border-t border-gray-200 flex-shrink-0">
                   <div className="flex items-center space-x-3">
                     <div className="flex-1 relative">
                       <input
@@ -406,7 +365,6 @@ const ChatApp = () => {
                   </div>
                 </div>
               </div>
-
             ) : (
               <div className="flex-1 flex items-center justify-center bg-gray-50">
                 <div className="text-center">
@@ -422,13 +380,14 @@ const ChatApp = () => {
         </div>
       </div>
 
-      <footer className='fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm'>
-        <div className=' text-right text-slate-500 py-2 px-4 text-sm'>
+      <footer className="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm">
+        <div className="text-right text-slate-500 py-2 px-4 text-sm">
           Made by <span className="font-semibold text-purple-600">Dhruv</span> with ❤️
         </div>
       </footer>
     </div>
   );
+
 };
 
 export default ChatApp;

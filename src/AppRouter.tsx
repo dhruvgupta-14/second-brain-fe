@@ -47,14 +47,14 @@ const AppRouter = () => {
   )
   return (
     <Routes>
-      {/* <Route element={<Layout></Layout>} > */}
+
       <Route path='/' element={isLogin ? <Home></Home> : <Navigate to="/login" />}></Route>
       <Route path='/edit-profile' element={isLogin ? <EditProfile /> : <Navigate to="/login" />}></Route>
       <Route path='/share/:id' element={<GetShareBrain></GetShareBrain>}></Route>
       <Route path='/chat' element={isLogin ? <ChatApp /> : <Navigate to="/login" />} />
       <Route path='/signup' element={<Signup></Signup>}></Route>
       <Route path='/login' element={<Login></Login>}></Route>
-      {/* </Route> */}
+      <Route path="*" element={<Login/>}/>
     </Routes>
   )
 }
