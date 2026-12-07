@@ -1,0 +1,101 @@
+import { CheckCircle2, ListChecks, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { useGet } from '@/api/hooks';
+import { useEditors } from '@/components/editors/EditorsProvider';
+import { PageHeader } from '@/components/PageHeader';
+import { TaskRow } from '@/components/rows';
+import { Button } from '@/components/ui/Button';
+import { Card, Empty, ErrorState, Skeleton } from '@/components/ui/bits';
+import { Segmented } from '@/components/ui/Field';
+import { addDays, localDay } from '@/lib/dates';
+import { useEditParam } from '@/lib/useEditParam';
+import { QuickTask } from './TodayPage';
+
+const PRIORITY_RANK = { HIGH: 0, MEDIUM: 1, LOW: 2 };
+
+export function TasksPage() {
+  const [tab, setTab] = useState('open');
+  const editors = useEditors();
+  const today = localDay();
+  useEditParam('tasks', editors.task);
+
+  return (
+    <div>
+      <PageHeader
+        title="Tasks"
+        actions={
+          <Button onClick={() => editors.task({ dueDate: today })} className="hidden sm:inline-flex">
+            <Plus className="h-4 w-4" /> New task
+          </Button>
+        }
+      />
+      <Segmented
+        className="mb-4 max-w-xs"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'open', label: 'To do', icon: ListChecks },
+          { value: 'done', label: 'Done', icon: CheckCircle2 },
+        ]}
+      />
+      {tab === 'open' ? <OpenTasks today={today} /> : <DoneTasks />}
+    </div>
+  );
+}
+
+function OpenTasks({ today }) {
+  const { data = [], isPending, error, refetch } = useGet('/tasks', { open: 'true', today });
+  const editors = useEditors();
+  if (isPending) return <Skeleton className="h-72" />;
+  if (error) return <ErrorState error={error} onRetry={refetch} />;
+
+  const byPriority = (a, b) => (PRIORITY_RANK[a.priority] ?? 1) - (PRIORITY_RANK[b.priority] ?? 1);
+  const weekEnd = addDays(today, 7);
+  const groups = [
+    { key: 'overdue', title: 'Overdue', tone: 'text-bad', tasks: data.filter((t) => t.dueDate && t.dueDate < today) },
+    { key: 'today', title: 'Today', tone: 'text-accent', tasks: data.filter((t) => t.dueDate === today).sort(byPriority) },
+    { key: 'week', title: 'Next 7 days', tasks: data.filter((t) => t.dueDate > today && t.dueDate <= weekEnd) },
+    { key: 'later', title: 'Later', tasks: data.filter((t) => t.dueDate > weekEnd) },
+    { key: 'none', title: 'Someday', tasks: data.filter((t) => !t.dueDate).sort(byPriority) },
+  ].filter((g) => g.tasks.length);
+
+  return (
+    <div className="space-y-4">
+      <QuickTask today={null} placeholder="Add a task… (no date)" />
+      {data.length === 0 && (
+        <Empty icon={ListChecks} title="Nothing to do" action={<Button variant="soft" onClick={() => editors.task({ dueDate: today })}><Plus className="h-4 w-4" /> Add a task</Button>}>
+          A clear list. Add what's on your mind so it stops living in your head.
+        </Empty>
+      )}
+      {groups.map((g) => (
+        <Card key={g.key} className="p-4">
+          <h2 className={`mb-1 px-1 font-sans text-[13px] font-bold tracking-wide uppercase ${g.tone ?? 'text-muted'}`}>
+            {g.title} <span className="font-semibold text-muted">· {g.tasks.length}</span>
+          </h2>
+          <div className="-mx-2">
+            {g.tasks.map((t) => (
+              <TaskRow key={t.id} task={t} />
+            ))}
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+function DoneTasks() {
+  const { data = [], isPending, error, refetch } = useGet('/tasks', { status: 'DONE', limit: 100 });
+  if (isPending) return <Skeleton className="h-72" />;
+  if (error) return <ErrorState error={error} onRetry={refetch} />;
+  if (!data.length) return <Empty icon={CheckCircle2} title="Nothing finished yet">Ticked-off tasks will collect here.</Empty>;
+  return (
+    <Card className="p-4">
+      <p className="mb-1 px-1 text-[13px] text-muted">Last {data.length} completed</p>
+      <div className="-mx-2">
+        {data.map((t) => (
+          <TaskRow key={t.id} task={t} />
+        ))}
+      </div>
+    </Card>
+  );
+}
