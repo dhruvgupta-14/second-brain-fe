@@ -95,8 +95,9 @@ export function CheckCircle({ checked, onChange, label, size = 'md', disabled })
       }}
       onAnimationEnd={() => setPopped(false)}
       className={cn(
-        'grid shrink-0 place-items-center rounded-full border-2 transition',
-        size === 'lg' ? 'h-7 w-7' : 'h-[22px] w-[22px]',
+        // The ::before box enlarges the touch target (~42px) without changing the look.
+        "relative grid shrink-0 place-items-center rounded-full border-2 transition before:absolute before:content-['']",
+        size === 'lg' ? 'h-7 w-7 before:-inset-2' : 'h-[22px] w-[22px] before:-inset-2.5',
         checked ? 'border-good bg-good text-white' : 'border-line hover:border-good',
         popped && 'animate-pop',
       )}

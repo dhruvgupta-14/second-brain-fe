@@ -112,6 +112,8 @@
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     overscroll-behavior-y: none;
+    /* Long URLs or unbroken words in user text wrap instead of pushing past the screen edge. */
+    overflow-wrap: anywhere;
   }
   h1,
   h2,
