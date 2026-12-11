@@ -11,6 +11,7 @@ import {
   Repeat,
   Search,
   Settings,
+  ShoppingCart,
   StickyNote,
   Sun,
   Target,
@@ -31,6 +32,7 @@ const NAV = [
   { to: '/habits', label: 'Habits', icon: Repeat },
   { to: '/goals', label: 'Goals', icon: Target },
   { to: '/journal', label: 'Journal', icon: BookOpen },
+  { to: '/buylist', label: 'Buylist', icon: ShoppingCart },
   { to: '/areas', label: 'Life areas', icon: Compass },
 ];
 
@@ -45,6 +47,7 @@ function useQuickActions() {
     { label: 'Task', hint: 'Something to do', icon: ListChecks, color: '#23885a', run: () => editors.task() },
     { label: 'Habit', hint: 'Something to repeat', icon: Repeat, color: '#e5322d', run: () => editors.habit() },
     { label: 'Goal', hint: 'Something to reach', icon: Target, color: '#2f6fd6', run: () => editors.goal() },
+    { label: 'Buy', hint: 'Product, service, trip', icon: ShoppingCart, color: '#0e7490', run: () => editors.buy() },
     { label: 'Journal', hint: 'Write about today', icon: NotebookPen, color: '#d6249f', run: () => navigate('/journal/new') },
   ];
 }
@@ -133,7 +136,7 @@ export function AppShell() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
-  const moreActive = ['/habits', '/goals', '/journal', '/areas', '/settings'].some((p) => location.pathname.startsWith(p));
+  const moreActive = ['/habits', '/goals', '/journal', '/buylist', '/areas', '/settings'].some((p) => location.pathname.startsWith(p));
 
   return (
     <div className="min-h-dvh md:flex">

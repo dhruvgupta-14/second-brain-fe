@@ -5,7 +5,11 @@ import {
   Instagram,
   Link2,
   MessageCircle,
+  Package,
+  Plane,
   StickyNote,
+  Tag,
+  Wrench,
   Youtube,
 } from 'lucide-react';
 
@@ -82,3 +86,17 @@ export const STATUS_COLOR = {
   COMPLETED: 'var(--good)',
   ABANDONED: 'var(--muted)',
 };
+
+/** Buylist kinds: label, icon and colour for the card badge. */
+export const BUY_KIND = {
+  PRODUCT: { label: 'Product', plural: 'Products', icon: Package, color: '#2f6fd6' },
+  SERVICE: { label: 'Service', plural: 'Services', icon: Wrench, color: '#0f9488' },
+  TRIP: { label: 'Trip', plural: 'Trips', icon: Plane, color: '#d6249f' },
+  OTHER: { label: 'Other', plural: 'Other', icon: Tag, color: '#c68a06' },
+};
+export const BUY_KIND_ORDER = ['PRODUCT', 'SERVICE', 'TRIP', 'OTHER'];
+export const BUY_STATUS = { WANT: 'Want', BOUGHT: 'Bought', DROPPED: 'Dropped' };
+
+const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+/** 184000 → "₹1,84,000" */
+export const money = (n) => (n == null ? '' : rupees.format(n));

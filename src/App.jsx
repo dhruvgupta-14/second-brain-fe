@@ -8,6 +8,7 @@ import { Button } from './components/ui/Button';
 import { Empty, Spinner } from './components/ui/bits';
 import { AreaDetailPage } from './pages/AreaDetailPage';
 import { AreasPage } from './pages/AreasPage';
+import { BuylistPage } from './pages/BuylistPage';
 import { GoalDetailPage } from './pages/GoalDetailPage';
 import { GoalsPage } from './pages/GoalsPage';
 import { HabitsPage } from './pages/HabitsPage';
@@ -93,6 +94,7 @@ const router = createBrowserRouter([
           { path: 'journal', element: <JournalPage /> },
           { path: 'journal/new', element: <JournalEditorPage /> },
           { path: 'journal/:id', element: <JournalEditorPage /> },
+          { path: 'buylist', element: <BuylistPage /> },
           { path: 'areas', element: <AreasPage /> },
           { path: 'areas/:id', element: <AreaDetailPage /> },
           { path: 'settings', element: <SettingsPage /> },
