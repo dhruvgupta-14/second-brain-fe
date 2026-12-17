@@ -42,7 +42,7 @@ export function SettingsPage() {
 
       <Card className="space-y-3 p-5">
         <SectionTitle icon={Download}>Your data</SectionTitle>
-        <p className="text-sm text-muted">Download everything (goals, tasks, habits, journal, library) as one JSON file. Uploaded files stay in Cloudinary; the backup has their links.</p>
+        <p className="text-sm text-muted">Download app data as JSON with links to uploaded files. Passwords are excluded. Download a separate encrypted backup from the Passwords section.</p>
         <a href="/api/settings/export" download className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-card px-4 text-sm font-semibold hover:bg-sunken">
           <Download className="h-4 w-4" /> Download backup
         </a>
@@ -112,7 +112,8 @@ function ChangePassword() {
   };
   return (
     <Card className="p-5">
-      <SectionTitle icon={KeyRound}>Change password</SectionTitle>
+      <SectionTitle icon={KeyRound}>Change sign-in password</SectionTitle>
+      <p className="text-sm text-muted">Manage the separate vault master password in Passwords.</p>
       <form onSubmit={submit} className="space-y-3">
         <Field label="Current password" error={errorText(change.error, 'currentPassword')}>
           <Input type="password" autoComplete="current-password" value={f.currentPassword} onChange={set('currentPassword')} />
@@ -142,9 +143,9 @@ function DangerZone() {
       <SectionTitle icon={Trash2}>Start over</SectionTitle>
       {!open ? (
         <>
-          <p className="text-sm text-muted">Delete every goal, task, habit, journal entry and saved item. Your password stays. Download a backup first.</p>
+        <p className="text-sm text-muted">Delete regular app data and reset life areas. Your sign-in password and encrypted vault stay intact. Download a backup first.</p>
           <Button variant="danger" onClick={() => setOpen(true)}>
-            Delete everything…
+            Reset app data…
           </Button>
         </>
       ) : (
@@ -155,7 +156,7 @@ function DangerZone() {
               { password, confirm },
               {
                 onSuccess: (r) => {
-                  toast(r.filesNotDeleted ? `Everything deleted. ${r.filesNotDeleted} files could not be removed from Cloudinary.` : 'Everything deleted. Fresh start.');
+                  toast(r.filesNotDeleted ? `App data reset. ${r.filesNotDeleted} files could not be removed from Cloudinary.` : 'App data reset. Vault preserved.');
                   setOpen(false);
                   setPassword('');
                   setConfirm('');
@@ -177,7 +178,7 @@ function DangerZone() {
               Cancel
             </Button>
             <Button type="submit" variant="danger" loading={wipe.isPending} disabled={!password || confirm !== 'DELETE'}>
-              Delete everything forever
+              Delete regular app data forever
             </Button>
           </div>
         </form>

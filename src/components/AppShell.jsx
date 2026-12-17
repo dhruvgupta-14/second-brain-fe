@@ -1,11 +1,14 @@
 import {
   BookOpen,
+  BookOpenText,
   Compass,
+  Film,
   Library,
   Link2,
   ListChecks,
   LogOut,
   Menu,
+  Moon,
   NotebookPen,
   Plus,
   Repeat,
@@ -16,6 +19,9 @@ import {
   Sun,
   Target,
   Upload,
+  Utensils,
+  KeyRound,
+  Wallet,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -34,6 +40,12 @@ const NAV = [
   { to: '/journal', label: 'Journal', icon: BookOpen },
   { to: '/buylist', label: 'Buylist', icon: ShoppingCart },
   { to: '/areas', label: 'Life areas', icon: Compass },
+  { to: '/terms', label: 'Terms', icon: BookOpenText },
+  { to: '/sleep', label: 'Sleep', icon: Moon },
+  { to: '/watchlist', label: 'Watchlist', icon: Film },
+  { to: '/expenses', label: 'Expenses', icon: Wallet },
+  { to: '/food', label: 'Food', icon: Utensils },
+  { to: '/vault', label: 'Passwords', icon: KeyRound },
 ];
 
 /** Things the + button can make. */
@@ -49,6 +61,11 @@ function useQuickActions() {
     { label: 'Goal', hint: 'Something to reach', icon: Target, color: '#2f6fd6', run: () => editors.goal() },
     { label: 'Buy', hint: 'Product, service, trip', icon: ShoppingCart, color: '#0e7490', run: () => editors.buy() },
     { label: 'Journal', hint: 'Write about today', icon: NotebookPen, color: '#d6249f', run: () => navigate('/journal/new') },
+    { label: 'Term', hint: 'Word or idea', icon: BookOpenText, color: '#0f9488', run: () => navigate('/terms?add=1') },
+    { label: 'Sleep', hint: 'Night or nap', icon: Moon, color: '#5b4ae6', run: () => navigate('/sleep?add=1') },
+    { label: 'Watchlist', hint: 'Movie, series…', icon: Film, color: '#d6249f', run: () => navigate('/watchlist?add=1') },
+    { label: 'Expense', hint: 'Amount and purpose', icon: Wallet, color: '#23885a', run: () => navigate('/expenses?add=1') },
+    { label: 'Food', hint: 'Meal or snack', icon: Utensils, color: '#c68a06', run: () => navigate('/food?add=1') },
   ];
 }
 
@@ -94,6 +111,7 @@ function MoreSheet({ open, onClose, onSearch }) {
           <NavLink
             key={n.to}
             to={n.to}
+            reloadDocument={n.to === '/vault'}
             onClick={onClose}
             className={({ isActive }) => cn('flex items-center gap-3 rounded-2xl px-3 py-3 font-semibold hover:bg-sunken', isActive && 'bg-accent-soft text-accent-ink')}
           >
@@ -136,12 +154,12 @@ export function AppShell() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
-  const moreActive = ['/habits', '/goals', '/journal', '/buylist', '/areas', '/settings'].some((p) => location.pathname.startsWith(p));
+  const moreActive = [...NAV.slice(3).map((n) => n.to), '/settings'].some((p) => location.pathname.startsWith(p));
 
   return (
     <div className="min-h-dvh md:flex">
       {/* ── desktop sidebar ── */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line/70 px-4 py-6 md:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-line/70 px-4 py-6 md:flex">
         <div className="mb-6 flex items-center gap-2.5 px-2">
           <img src="/icon.svg" alt="" className="h-9 w-9" />
           <span className="font-display text-xl font-semibold">Second Brain</span>
@@ -166,6 +184,7 @@ export function AppShell() {
             <NavLink
               key={n.to}
               to={n.to}
+              reloadDocument={n.to === '/vault'}
               end={n.end}
               className={({ isActive }) =>
                 cn(

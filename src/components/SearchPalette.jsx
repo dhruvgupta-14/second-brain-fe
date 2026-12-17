@@ -1,4 +1,4 @@
-import { BookOpen, CircleDot, Compass, Library, ListChecks, Repeat, Search, ShoppingCart, Target } from 'lucide-react';
+import { BookOpen, BookOpenText, CircleDot, Compass, Film, Library, ListChecks, Moon, Repeat, Search, ShoppingCart, Target, Utensils, Wallet } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGet } from '@/api/hooks';
@@ -14,6 +14,11 @@ const KIND = {
   journal: { label: 'Journal', icon: BookOpen },
   buy: { label: 'Buylist', icon: ShoppingCart },
   item: { label: 'Library', icon: Library },
+  term: { label: 'Term', icon: BookOpenText },
+  sleep: { label: 'Sleep', icon: Moon },
+  watch: { label: 'Watchlist', icon: Film },
+  expense: { label: 'Expense', icon: Wallet },
+  food: { label: 'Food', icon: Utensils },
 };
 
 function useDebounced(value, ms) {
@@ -63,7 +68,7 @@ export function SearchPalette({ open, onClose }) {
               if (e.key === 'ArrowUp') (e.preventDefault(), setActive((a) => Math.max(a - 1, 0)));
               if (e.key === 'Enter' && results[active]) go(results[active]);
             }}
-            placeholder="Search goals, tasks, notes, buylist…"
+            placeholder="Search your second brain…"
             className="min-w-0 flex-1 bg-transparent py-1 text-[17px] outline-none placeholder:text-muted/70"
             aria-label="Search"
             data-autofocus

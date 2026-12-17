@@ -7,7 +7,7 @@ import { TaskRow } from '@/components/rows';
 import { Button } from '@/components/ui/Button';
 import { Card, Empty, ErrorState, Skeleton } from '@/components/ui/bits';
 import { Segmented } from '@/components/ui/Field';
-import { addDays, localDay } from '@/lib/dates';
+import { addDays, fmtDay, localDay, toDay } from '@/lib/dates';
 import { useEditParam } from '@/lib/useEditParam';
 import { QuickTask } from './TodayPage';
 
@@ -84,18 +84,37 @@ function OpenTasks({ today }) {
 }
 
 function DoneTasks() {
-  const { data = [], isPending, error, refetch } = useGet('/tasks', { status: 'DONE', limit: 100 });
+  const [limit, setLimit] = useState(100);
+  const { data = [], isPending, error, refetch, isFetching } = useGet('/tasks', { status: 'DONE', limit }, { keepPrevious: true });
   if (isPending) return <Skeleton className="h-72" />;
   if (error) return <ErrorState error={error} onRetry={refetch} />;
   if (!data.length) return <Empty icon={CheckCircle2} title="Nothing finished yet">Ticked-off tasks will collect here.</Empty>;
+  const today = localDay();
+  const yesterday = addDays(today, -1);
+  // The API returns newest completions first. Use the device's calendar day.
+  const groups = new Map();
+  for (const task of data) {
+    const date = task.completedAt ? new Date(task.completedAt) : null;
+    const day = date && Number.isFinite(date.getTime()) ? toDay(date) : '';
+    if (!groups.has(day)) groups.set(day, []);
+    groups.get(day).push(task);
+  }
   return (
-    <Card className="p-4">
-      <p className="mb-1 px-1 text-[13px] text-muted">Last {data.length} completed</p>
-      <div className="-mx-2">
-        {data.map((t) => (
-          <TaskRow key={t.id} task={t} />
-        ))}
-      </div>
-    </Card>
+    <div className="space-y-4">
+      {[...groups].map(([day, tasks]) => (
+        <Card key={day} className="p-4">
+          <h2 className="mb-1 px-1 font-sans text-[13px] font-bold tracking-wide text-muted uppercase">
+            {day === today ? 'Today' : day === yesterday ? 'Yesterday' : day ? fmtDay(day) : 'Completion date unknown'}
+            <span className="font-semibold"> · {tasks.length}</span>
+          </h2>
+          <div className="-mx-2">
+            {tasks.map((task) => <TaskRow key={task.id} task={task} showDueDate={false} />)}
+          </div>
+        </Card>
+      ))}
+      {data.length === limit && limit < 2000 && (
+        <Button variant="secondary" loading={isFetching} onClick={() => setLimit(limit + 100)}>Show older tasks</Button>
+      )}
+    </div>
   );
 }

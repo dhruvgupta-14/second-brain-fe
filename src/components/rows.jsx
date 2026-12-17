@@ -45,7 +45,7 @@ export function mapById(node, id, fn) {
   return changed ? out : node;
 }
 
-export function TaskRow({ task, showMeta = true, onToggle }) {
+export function TaskRow({ task, showMeta = true, showDueDate = true, onToggle }) {
   const editors = useEditors();
   const toggleTask = useToggleTask();
   const done = task.status === 'DONE';
@@ -62,9 +62,9 @@ export function TaskRow({ task, showMeta = true, onToggle }) {
           {task.priority === 'HIGH' && !done && <span className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: PRIORITY_COLOR.HIGH }} aria-label="High priority" />}
           {task.title}
         </p>
-        {showMeta && (task.dueDate || task.goalTitle || task.estimatedMinutes || task.areaName) && (
+        {showMeta && ((showDueDate && task.dueDate) || task.goalTitle || task.estimatedMinutes || task.areaName) && (
           <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px] text-muted">
-            {task.dueDate && (
+            {showDueDate && task.dueDate && (
               <span className={cn('inline-flex items-center gap-1', overdue && 'font-semibold text-bad')}>
                 <CalendarDays className="h-3 w-3" /> {relativeDay(task.dueDate, today)}
               </span>

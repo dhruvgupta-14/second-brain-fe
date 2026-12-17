@@ -53,11 +53,13 @@ async function send(path, init) {
 }
 
 /** JSON request: api('/items', { method: 'POST', body: {...}, query: {...} }) */
-export function api(path, { method = 'GET', body, query } = {}) {
+export function api(path, { method = 'GET', body, query, signal } = {}) {
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (method !== 'GET' && csrfToken) headers['X-CSRF-Token'] = csrfToken;
   return send(`${path}${toSearch(query)}`, {
+    signal,
+    ...(path.startsWith('/vault') && { mode: 'same-origin', cache: 'no-store', redirect: 'error', referrerPolicy: 'same-origin' }),
     method,
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,

@@ -9,6 +9,8 @@ import { Empty, Spinner } from './components/ui/bits';
 import { AreaDetailPage } from './pages/AreaDetailPage';
 import { AreasPage } from './pages/AreasPage';
 import { BuylistPage } from './pages/BuylistPage';
+import { ExpensesPage } from './pages/ExpensesPage';
+import { FoodPage } from './pages/FoodPage';
 import { GoalDetailPage } from './pages/GoalDetailPage';
 import { GoalsPage } from './pages/GoalsPage';
 import { HabitsPage } from './pages/HabitsPage';
@@ -16,11 +18,15 @@ import { JournalEditorPage } from './pages/JournalEditorPage';
 import { JournalPage } from './pages/JournalPage';
 import { LibraryPage } from './pages/LibraryPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { SleepPage } from './pages/SleepPage';
 import { TasksPage } from './pages/TasksPage';
+import { TermsPage } from './pages/TermsPage';
 import { TodayPage } from './pages/TodayPage';
+import { WatchlistPage } from './pages/WatchlistPage';
+import { VaultPage } from './vault/VaultPage';
 
 /** Signed in → the app. Signed out → the lock screen (the URL is kept, so shared links still land). */
-function Gate() {
+function Gate({ vault = false }) {
   const { status, error, retry } = useAuth();
   if (status === 'loading')
     return (
@@ -39,7 +45,8 @@ function Gate() {
         </Empty>
       </div>
     );
-  if (status === 'out') return <LoginPage />;
+  if (status === 'out') return <LoginPage vault={vault} />;
+  if (vault) return <VaultPage />;
   return (
     <EditorsProvider>
       <AppShell />
@@ -80,6 +87,7 @@ const router = createBrowserRouter([
     element: <Root />,
     errorElement: <CrashScreen />,
     children: [
+      { path: 'vault', element: <Gate vault /> },
       {
         element: <Gate />,
         children: [
@@ -95,6 +103,11 @@ const router = createBrowserRouter([
           { path: 'journal/new', element: <JournalEditorPage /> },
           { path: 'journal/:id', element: <JournalEditorPage /> },
           { path: 'buylist', element: <BuylistPage /> },
+          { path: 'terms', element: <TermsPage /> },
+          { path: 'sleep', element: <SleepPage /> },
+          { path: 'watchlist', element: <WatchlistPage /> },
+          { path: 'expenses', element: <ExpensesPage /> },
+          { path: 'food', element: <FoodPage /> },
           { path: 'areas', element: <AreasPage /> },
           { path: 'areas/:id', element: <AreaDetailPage /> },
           { path: 'settings', element: <SettingsPage /> },

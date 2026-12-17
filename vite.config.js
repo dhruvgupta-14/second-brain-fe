@@ -44,7 +44,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         navigateFallback: '/index.html',
         // Never serve API calls (private data) from the service worker.
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/vault(?:[/?]|$)/i],
         runtimeCaching: [
           {
             // Thumbnails from YouTube and Cloudinary: fast repeat loads, works offline for what you've seen.

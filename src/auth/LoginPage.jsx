@@ -6,7 +6,7 @@ import { FormError, Input } from '@/components/ui/Field';
 import { greeting } from '@/lib/dates';
 import { useAuth } from './AuthProvider';
 
-export function LoginPage() {
+export function LoginPage({ vault = false }) {
   const { login } = useAuth();
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
@@ -36,12 +36,12 @@ export function LoginPage() {
         <div className="mb-8 flex flex-col items-center text-center">
           <img src="/icon.svg" alt="" className="mb-5 h-20 w-20 drop-shadow-xl" />
           <h1 className="text-[34px] font-semibold">{greeting()}</h1>
-          <p className="mt-1.5 text-muted">Your second brain is locked.</p>
+          <p className="mt-1.5 text-muted">{vault ? 'Sign in to Second Brain first. Keep your vault master password for the next screen.' : 'Your second brain is locked.'}</p>
         </div>
 
         <form onSubmit={submit} className="space-y-3 rounded-3xl border border-line/70 bg-card p-5 shadow-soft">
           <label htmlFor="password" className="flex items-center gap-2 text-[13px] font-semibold text-muted">
-            <KeyRound className="h-4 w-4" /> Password
+            <KeyRound className="h-4 w-4" /> Second Brain sign-in password
           </label>
           <div className="relative">
             <Input

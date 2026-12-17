@@ -5,8 +5,35 @@ The app you use every day:
 - **Today:** what's due, habits to check off, your intention for the day.
 - **Library:** saved YouTube, X, Instagram and Reddit links, notes, images and PDFs.
 - **Tasks**, **Habits**, **Goals**, **Journal** and **Life areas**.
+- **Tasks → Done:** completed tasks grouped by the date you finished them in your local time zone.
+- **Terms:** save definitions, examples, sources and tags. Search, tap a tag to filter, or sort alphabetically.
+- **Sleep:** choose the day you woke up and enter the times you fell asleep and woke up. A later start on the clock means the previous evening. Add naps separately to see the combined daily total and tap a day in the weekly chart to see its sessions.
+- **Watchlist:** keep a list of things to watch, then record the viewing date, notes and optional rating. Watched titles are grouped by month. Each series counts as one title.
+- **Expenses:** enter an amount in rupees and a purpose. The date defaults to today in the current month. Choose a category or leave it as Other. Select a month to see daily totals, weekly and category charts, and the largest expenses. Tap **Set budget** to add a limit for that month. Deleting a budget keeps the transactions.
+- **Food:** log meals and snacks with optional calories and notes. Pick a date or tap a day in the weekly view. **Repeat meal** copies food, meal type and calories from an earlier log into an editable draft for the selected day.
 
-It's for one person with one password, and installs on your phone like a normal app.
+- **Passwords** opens the encrypted vault in a dedicated view. Use **New login** after unlocking.
+
+Find the sections in the sidebar or **More** on mobile. Tap a saved entry to edit or delete it.
+
+### Password vault
+
+Sign in normally, then open **Passwords**. Choose a separate, long, random master passphrase such as six independently chosen random words. Keep a safe offline copy. No server reset can recover this password. Never enter it on the ordinary sign-in screen, in chat or in an environment file.
+
+- The browser derives a non-exportable AES-256 key with [Argon2id](https://www.rfc-editor.org/rfc/rfc9106.html#section-4) using a random 16-byte salt, 64 MiB, three passes and four lanes. [AES-GCM](https://developer.mozilla.org/en-US/docs/Web/API/AesGcmParams) uses a fresh 12-byte IV for each save, authenticates the version, revision and salt, and encrypts all login fields together. The padded payload limit is 656 KiB.
+- Search, password generation and reuse checks run locally. The strength label is a rough estimate. Global search, regular backup and app reset exclude this vault. No AI integration receives vault entries.
+- Locking discards the active session and unsaved edits. The vault also locks after five idle minutes or on tab hiding. If your mobile file picker hides the tab, unlock again to continue restoring the selected backup. Copying can leave secrets in other apps or clipboard history. The app attempts to clear an unchanged clipboard after 30 seconds only with focus and existing read permission.
+- Download an **Encrypted backup** regularly and after changing the master password. To restore, unlock the destination vault, choose **Restore**, select the file and supply the password used when it was created. Review the count before merging. Old backups still open with their old password. Protect them from offline guessing.
+- Deploy the server first. Serve the client over HTTPS with the **/vault** headers in `vercel.json`. Verify [Content Security Policy](https://vercel.com/docs/cdn-security/security-headers) on the deployed page. Avoid analytics, injected scripts and session recording. An altered deployment, a compromised same-origin page, extensions or device malware can read secrets during use. Browser memory and clipboard history cannot be reliably erased by JavaScript. This custom vault has no independent security audit.
+
+### Reading the trackers
+
+- Expenses group days 1–7, 8–14, 15–21, 22–28 and any remaining days. The daily average includes elapsed days without entries. The projection multiplies the unrounded daily average by the number of days in the month. The remaining daily budget starts tomorrow.
+- The current month is compared with the same date range in the previous month, stopping at its last day. Past months compare full months. Days without entries may include expenses you haven’t recorded.
+- Food shows Monday through Sunday. Each log counts once in the daily timeline. The eating window spans the first and last logged times. Calories include only amounts you entered.
+- Meal consistency counts distinct days per meal type. Frequent foods counts repeated names across entries in the selected week. Separate foods with commas, semicolons or new lines. Case and extra spaces are ignored, but quantities and spelling matter.
+
+The app is for one person and installs on your phone. The vault requires its own master password.
 
 React 19 · Vite 6 · Tailwind CSS 4 · TanStack Query 5 · React Router 7 · PWA (vite-plugin-pwa) · plain JavaScript
 
@@ -43,7 +70,7 @@ Vite forwards every `/api/...` request to `http://localhost:4000`, so the browse
 2. Add that address to the server's `FRONTEND_URL` (comma-separated) and restart the server.
 3. Open it on your phone.
 
-Installing as an app and the Share-menu feature need **HTTPS**, so they only appear once deployed (below). Everything else works on your Wi-Fi address.
+Installation, the Share menu and Passwords need a secure context. Use HTTPS on your phone. Plain HTTP on a LAN address cannot open the vault.
 
 ### Scripts
 
@@ -134,7 +161,7 @@ vercel.json     /api → Render rewrite, SPA fallback
 
 | Key | Action |
 | --- | --- |
-| `Ctrl/⌘ K` or `/` | Search everything |
+| `Ctrl/⌘ K` or `/` | Search regular app data |
 | `n` | Add something |
 | `Ctrl/⌘ S` | Save journal entry |
 | `Esc` | Close a panel |
