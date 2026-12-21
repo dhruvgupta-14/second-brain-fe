@@ -1,15 +1,17 @@
-import { ChevronDown, ChevronLeft, ChevronRight, Pencil, Wallet } from 'lucide-react';
+import { ChevronDown, Pencil, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { useGet } from '@/api/hooks';
 import { AddEntry, useEntryEditor } from '@/components/editors/EntrySheet';
 import { BudgetSheet, ExpenseSheet } from '@/components/editors/ExpenseSheet';
+import { PeriodPicker } from '@/components/ui/PeriodPicker';
 import { PageHeader } from '@/components/PageHeader';
-import { Stat } from '@/components/TrackerStats';
-import { Button, IconButton } from '@/components/ui/Button';
-import { Card, Empty, ErrorState, Progress, SectionTitle, Skeleton } from '@/components/ui/bits';
-import { Input } from '@/components/ui/Field';
+import { Stat, StatGrid } from '@/components/TrackerStats';
+import { Button } from '@/components/ui/Button';
+import { Card, Empty, ErrorState, Progress, Skeleton } from '@/components/ui/bits';
 import { fmtDay, localDay } from '@/lib/dates';
-import { monthStats, price, shiftMonth } from '@/lib/expenses';
+import { BarChart, ChartGrid } from '@/components/ui/Charts';
+import { validPeriod } from '@/lib/periods';
+import { monthStats, price } from '@/lib/expenses';
 
 export function ExpensesPage() {
   const editor = useEntryEditor('/expenses');
@@ -17,7 +19,7 @@ export function ExpensesPage() {
   const today = localDay();
   const current = today.slice(0, 7);
   const requested = editor.params.get('month');
-  const month = /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(requested) && requested <= current ? requested : current;
+  const month = validPeriod(requested, 'month', current) ? requested : current;
   const select = (value) => editor.setParams({ month: value }, { replace: true });
   const { data, isPending, error, refetch } = useGet('/expenses/month', { month, today });
   const add = () => editor.open({});
@@ -25,14 +27,7 @@ export function ExpensesPage() {
   return (
     <div>
       <PageHeader title="Expenses" actions={<AddEntry label="Add expense" onClick={add} />} />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <IconButton label="Previous month" variant="secondary" icon={ChevronLeft} disabled={month === '1000-01'} onClick={() => select(shiftMonth(month, -1))} />
-        <Input type="month" aria-label="Expense month" value={month} min="1000-01" max={current}
-          className="w-auto min-w-0 max-w-[60%] bg-card px-2 font-semibold"
-          onChange={(e) => e.target.value && e.target.validity.valid && select(e.target.value)} />
-        <IconButton label="Next month" variant="secondary" icon={ChevronRight} disabled={month === current} onClick={() => select(shiftMonth(month, 1))} />
-        {month !== current && <Button variant="ghost" onClick={() => select(current)}>This month</Button>}
-      </div>
+      <PeriodPicker label="Expense month" unit="month" value={month} max={current} onChange={select} />
       {isPending ? <Skeleton className="h-72" /> : error ? <ErrorState error={error} onRetry={refetch} /> : (
         <MonthlyLedger key={month} month={month} today={today} data={data} open={editor.open} editBudget={() => setBudgetOpen(true)} />
       )}
@@ -68,7 +63,7 @@ function MonthlyLedger({ month, today, data, open, editBudget }) {
               `${price(Math.abs(difference))} ${difference > 0 ? 'more' : 'less'} than ${previousLabel} (${price(previousTotal)})`}
         </p>
         {budget && <BudgetBar stats={stats} budget={budget.amountPaise} />}
-        <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4 sm:grid-cols-4">
+        <StatGrid>
           <Stat label="Daily average" value={price(stats.average)} />
           {currentWeek && <Stat label={`This week · ${currentWeek.start}–${currentWeek.end}`} value={price(currentWeek.total)} />}
           <Stat label="Transactions" value={entries.length} />
@@ -76,7 +71,7 @@ function MonthlyLedger({ month, today, data, open, editBudget }) {
           {stats.current && <Stat label="Projected month total" value={price(stats.projection)} detail="At this daily average" />}
           {largest && <Stat label="Largest expense" value={price(largest.amountPaise)} detail={largest.purpose} />}
           {highestDay && <Stat label="Highest spending day" value={price(highestDay.total)} detail={fmtDay(highestDay.date, 'month')} />}
-        </dl>
+        </StatGrid>
       </Card>
       {entries.length === 0 ? (
         <Empty icon={Wallet} title="No expenses this month" action={<Button variant="soft" onClick={() => open({})}>Add an expense</Button>}>
@@ -106,7 +101,7 @@ function BudgetBar({ stats, budget }) {
         <span>{price(budget)} budget</span>
         <span className={balance < 0 ? 'text-bad' : 'text-good'}>{price(Math.abs(balance))} {balance < 0 ? 'over budget' : 'left'}</span>
       </div>
-      <Progress value={used} color={balance < 0 ? 'var(--bad)' : 'var(--accent)'} />
+      <Progress label="Monthly budget used" value={used} color={balance < 0 ? 'var(--bad)' : 'var(--accent)'} />
       <div className="flex flex-wrap justify-between gap-1 text-muted">
         <span>{Math.round(used)}% used</span>
         {stats.remainingDays > 0 && balance > 0 && <span>{price(Math.floor(balance / stats.remainingDays))} per day from tomorrow</span>}
@@ -116,38 +111,16 @@ function BudgetBar({ stats, budget }) {
 }
 
 function SpendingCharts({ stats }) {
-  const peak = Math.max(...stats.weeks.map((w) => w.total));
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Card className="p-5">
-        <SectionTitle>Weekly spending</SectionTitle>
-        <div className="space-y-3">
-          {stats.weeks.map((week) => (
-            <div key={week.number} className="space-y-1.5">
-              <div className="flex justify-between gap-2 text-[13px]">
-                <span className={week === stats.currentWeek ? 'font-bold text-accent-ink' : 'text-muted'}>Week {week.number} · {week.start}–{week.end}</span>
-                <span className="font-semibold tabular-nums">{price(week.total)}</span>
-              </div>
-              <Progress value={week.total / peak * 100} />
-            </div>
-          ))}
-        </div>
-      </Card>
-      <Card className="p-5">
-        <SectionTitle>By category</SectionTitle>
-        <div className="space-y-3">
-          {stats.categories.map(([name, amount]) => (
-            <div key={name} className="space-y-1.5">
-              <div className="flex justify-between gap-2 text-[13px]">
-                <span>{name} <span className="text-muted">· {Math.round(amount / stats.total * 100)}%</span></span>
-                <span className="font-semibold tabular-nums">{price(amount)}</span>
-              </div>
-              <Progress value={amount / stats.total * 100} color="var(--good)" />
-            </div>
-          ))}
-        </div>
-      </Card>
-    </div>
+    <ChartGrid>
+      <BarChart title="Weekly spending" format={price} rows={stats.weeks.map((week) => ({
+        label: `Week ${week.number} · ${week.start}–${week.end}`,
+        value: week.total,
+        highlighted: week === stats.currentWeek,
+      }))} />
+      <BarChart title="By category" max={stats.total} format={price} showShare color="var(--good)"
+        rows={stats.categories.map(([label, value]) => ({ label, value }))} />
+    </ChartGrid>
   );
 }
 

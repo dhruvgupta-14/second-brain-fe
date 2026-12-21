@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Field, Input, Select } from '@/components/ui/Field';
+import { DateField, Field, Input, Select } from '@/components/ui/Field';
 import { fmtDay, localDay } from '@/lib/dates';
 import { toPaise } from '@/lib/expenses';
 import { EntrySheet } from './EntrySheet';
@@ -33,9 +33,7 @@ export function ExpenseSheet({ item, month, onClose, onSaved }) {
       <Field label="Purpose" htmlFor="purpose">
         <Input id="purpose" required value={purpose} onChange={(e) => setPurpose(e.target.value)} maxLength={300} placeholder="e.g. Dinner with friends" />
       </Field>
-      <Field label="Date" htmlFor="expense-date">
-        <Input id="expense-date" required type="date" min="1000-01-01" max={today} value={date} onChange={(e) => setDate(e.target.value)} />
-      </Field>
+      <DateField label="Date" id="expense-date" required min="1000-01-01" max={today} value={date} onChange={setDate} />
       <Field label="Category (optional)" htmlFor="expense-category">
         <Select id="expense-category" value={category} onChange={(e) => setCategory(e.target.value)}>
           {categories.map((name) => <option key={name}>{name}</option>)}

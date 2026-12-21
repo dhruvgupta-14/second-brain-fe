@@ -1,13 +1,15 @@
-import { ChevronLeft, ChevronRight, Moon, Pencil, Sun } from 'lucide-react';
+import { Moon, Pencil, Sun } from 'lucide-react';
 import { useState } from 'react';
 import { useGet } from '@/api/hooks';
 import { AddEntry, EntrySheet, useEntryEditor } from '@/components/editors/EntrySheet';
+import { PeriodPicker } from '@/components/ui/PeriodPicker';
 import { PageHeader } from '@/components/PageHeader';
-import { Button, IconButton } from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button';
 import { Card, Empty, ErrorState, Skeleton } from '@/components/ui/bits';
-import { Field, FormError, Input } from '@/components/ui/Field';
-import { cn } from '@/lib/cn';
-import { addDays, fmtDay, localDay, parseDay, toDay } from '@/lib/dates';
+import { DateField, Field, FieldRow, FormError, Input } from '@/components/ui/Field';
+import { WeekChart } from '@/components/ui/Charts';
+import { fmtDay, localDay, toDay } from '@/lib/dates';
+import { validPeriod, weekDays } from '@/lib/periods';
 import { clockTime, duration, sleepInterval } from '@/lib/sleep';
 
 const time = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
@@ -16,29 +18,21 @@ export function SleepPage() {
   const editor = useEntryEditor('/sleep');
   const today = localDay();
   const date = editor.params.get('date');
-  const day = /^\d{4}-\d{2}-\d{2}$/.test(date) && toDay(parseDay(date)) === date ? date : today;
+  const day = validPeriod(date, 'day') ? date : today;
   const select = (date) => editor.setParams({ date }, { replace: true });
-  const monday = addDays(day, -((parseDay(day).getDay() + 6) % 7));
-  const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
-  const { data = [], isPending, error, refetch } = useGet('/sleep', { from: monday, to: week[6] });
+  const week = weekDays(day);
+  const { data = [], isPending, error, refetch } = useGet('/sleep', { from: week[0], to: week[6] });
   const totals = new Map();
   for (const session of data) {
     totals.set(session.sleepDate, (totals.get(session.sleepDate) ?? 0) + session.durationMinutes);
   }
   const sessions = data.filter((session) => session.sleepDate === day);
-  const peak = Math.max(480, ...totals.values());
 
   return (
     <div>
       <PageHeader title="Sleep" subtitle="Nights and naps count toward the day you wake up."
         actions={<AddEntry label="Log sleep" onClick={() => editor.open({})} />} />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <IconButton label="Previous day" icon={ChevronLeft} variant="secondary" onClick={() => select(addDays(day, -1))} />
-        <Input className="w-auto min-w-0 bg-card px-2" aria-label="Wake date" type="date" value={day}
-          onChange={(e) => e.target.value && select(e.target.value)} />
-        <IconButton label="Next day" icon={ChevronRight} variant="secondary" onClick={() => select(addDays(day, 1))} />
-        {day !== today && <Button variant="soft" onClick={() => select(today)}>Today</Button>}
-      </div>
+      <PeriodPicker label="Wake date" value={day} onChange={select} />
       {isPending ? <Skeleton className="h-72" /> : error ? <ErrorState error={error} onRetry={refetch} /> : (
         <>
           <Card className="mb-5 p-4 sm:p-6">
@@ -52,24 +46,10 @@ export function SleepPage() {
                 </div>
               </div>
             </div>
-            <div className="mt-5 grid grid-cols-7 gap-1 sm:gap-2" aria-label="Sleep this week">
-              {week.map((d) => {
-                const minutes = totals.get(d);
-                return (
-                  <button type="button" key={d} aria-pressed={day === d} onClick={() => select(d)}
-                    aria-label={`${fmtDay(d)}, ${minutes ? duration(minutes) : 'no sleep logged'}`}
-                    className={cn('flex flex-col items-center gap-1.5 rounded-xl py-2 text-xs font-semibold tabular-nums',
-                      day === d ? 'bg-accent-soft text-accent-ink' : 'text-muted hover:bg-sunken')}>
-                    <span className="text-[10px] sm:text-xs">{minutes ? `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}` : '—'}</span>
-                    <span className="flex h-16 w-3 items-end overflow-hidden rounded-full bg-line/60 sm:w-5">
-                      <span className={cn('block w-full rounded-full', day === d ? 'bg-accent' : 'bg-accent/50')}
-                        style={{ height: minutes ? `${Math.max(4, minutes / peak * 100)}%` : 0 }} />
-                    </span>
-                    <span>{fmtDay(d, 'letter')}</span>
-                    <span>{Number(d.slice(-2))}</span>
-                  </button>
-                );
-              })}
+            <div className="mt-5">
+              <WeekChart label="Sleep this week" week={week} selected={day} onSelect={select}
+                valueFor={(date) => totals.get(date)} format={duration} minimumScale={480}
+                compact={(minutes) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`} />
             </div>
           </Card>
           {!sessions.length ? (
@@ -114,17 +94,11 @@ function SleepSheet({ item, day, onClose, onSaved }) {
   return (
     <EntrySheet title={item.id ? 'Edit sleep' : 'Log sleep'} path="/sleep" id={item.id} onClose={onClose}
       body={{ startAt, endAt, label }} disabled={!minutes} onSaved={onSaved}>
-      <Field label="Date you woke up" htmlFor="sleep-date">
-        <Input id="sleep-date" type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
-      </Field>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Fell asleep" htmlFor="sleep-start" className="min-w-0">
-          <Input id="sleep-start" type="time" required value={from} onChange={(e) => setFrom(e.target.value)} />
-        </Field>
-        <Field label="Woke up" htmlFor="sleep-end" className="min-w-0">
-          <Input id="sleep-end" type="time" required value={to} onChange={(e) => setTo(e.target.value)} />
-        </Field>
-      </div>
+      <DateField label="Date you woke up" id="sleep-date" required value={date} onChange={setDate} />
+      <FieldRow>
+        <DateField label="Fell asleep" id="sleep-start" type="time" required value={from} onChange={setFrom} />
+        <DateField label="Woke up" id="sleep-end" type="time" required value={to} onChange={setTo} />
+      </FieldRow>
       <div aria-live="polite">
         {error ? <FormError>{error}</FormError> : minutes ? (
           <p className="rounded-xl bg-accent-soft px-4 py-3 text-sm text-accent-ink">

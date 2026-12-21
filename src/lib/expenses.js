@@ -1,4 +1,4 @@
-import { parseDay, toDay } from './dates';
+import { parseDay } from './dates.js';
 
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 export const price = (paise) => rupees.format(paise / 100);
@@ -8,12 +8,6 @@ export function toPaise(input) {
   const [whole, fraction = ''] = input.split('.');
   const amount = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
   return amount > 0 && amount <= 100_000_000_000 ? amount : null;
-}
-
-export function shiftMonth(month, offset) {
-  const d = parseDay(`${month}-01`);
-  d.setMonth(d.getMonth() + offset);
-  return toDay(d).slice(0, 7);
 }
 
 export function monthStats(entries, month, today) {

@@ -1,5 +1,8 @@
+import { useId } from 'react';
+
 /** Minimal SVG line chart for measurable goals: points = [{ value, recordedAt }]. */
-export function LineChart({ points, target, unit = '', height = 160 }) {
+export function LineChart({ points, target, unit = '', height = 160, label = 'Progress over time' }) {
+  const gradient = useId();
   if (!points?.length) return null;
   const W = 420; // narrow canvas so labels stay readable on phones
   const H = height;
@@ -24,9 +27,9 @@ export function LineChart({ points, target, unit = '', height = 160 }) {
   const date = (iso) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Progress over time">
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={label}>
       <defs>
-        <linearGradient id="lc-fill" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="var(--accent)" stopOpacity="0.25" />
           <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
         </linearGradient>
@@ -45,7 +48,7 @@ export function LineChart({ points, target, unit = '', height = 160 }) {
       <text x={pad.l - 8} y={H - pad.b} textAnchor="end" fontSize="12" fill="var(--muted)">
         {Number(min.toFixed(1))}
       </text>
-      <path d={area} fill="url(#lc-fill)" />
+      <path d={area} fill={`url(#${gradient})`} />
       <path d={line} fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
       {points.map((p, i) => (
         <circle key={i} cx={x(i)} cy={y(p.value)} r="4" fill="var(--card)" stroke="var(--accent)" strokeWidth="2">

@@ -1,13 +1,12 @@
-import { Plus, Search, Trash2 } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { api, errorText } from '@/api/client';
 import { useAction } from '@/api/hooks';
 import { Button } from '../ui/Button';
-import { ConfirmButton } from '../ui/ConfirmButton';
-import { FormError, Input } from '../ui/Field';
-import { Sheet } from '../ui/Sheet';
+import { Input } from '../ui/Field';
+import { FormSheet } from '../ui/FormSheet';
 
 /** Local rows open directly. Search and quick add can also open a sheet by URL. */
 export function useEntryEditor(path) {
@@ -79,30 +78,9 @@ export function EntrySheet({ title, path, id, body, disabled, onClose, onSaved, 
     });
   };
   return (
-    <Sheet
-      open
-      title={title}
-      onClose={() => !busy && onClose()}
-      footer={
-        <>
-          {id && (
-            <ConfirmButton disabled={busy} onConfirm={() => submit('DELETE')} confirmText="Delete now">
-              <Trash2 className="h-4 w-4" /> Delete
-            </ConfirmButton>
-          )}
-          <div className="flex-1" />
-          <Button variant="ghost" disabled={busy} onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="entry-form" disabled={disabled} loading={busy}>Save</Button>
-        </>
-      }
-    >
-      <form id="entry-form" className="space-y-4 pt-2" onSubmit={(e) => {
-        e.preventDefault();
-        if (!disabled) submit(id ? 'PATCH' : 'POST');
-      }}>
-        {children}
-        <FormError>{errorText(change.error)}</FormError>
-      </form>
-    </Sheet>
+    <FormSheet title={title} onClose={onClose} busy={busy} disabled={disabled} error={errorText(change.error)}
+      onDelete={id ? () => submit('DELETE') : undefined} onSubmit={() => submit(id ? 'PATCH' : 'POST')}>
+      {children}
+    </FormSheet>
   );
 }

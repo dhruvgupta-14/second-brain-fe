@@ -45,10 +45,11 @@ export function Tag({ children }) {
   return <span className="inline-flex items-center rounded-md bg-sunken px-1.5 py-0.5 text-[12px] font-medium text-muted">#{children}</span>;
 }
 
-export function Progress({ value = 0, className, color = 'var(--accent)' }) {
+export function Progress({ value = 0, label, className, color = 'var(--accent)' }) {
+  const percent = Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 0;
   return (
-    <div className={cn('h-2 overflow-hidden rounded-full bg-sunken', className)} role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
-      <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: color }} />
+    <div className={cn('h-2 overflow-hidden rounded-full bg-sunken', className)} role="progressbar" aria-label={label} aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}>
+      <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${percent}%`, background: color }} />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { AddEntry, EntrySearch, EntrySheet, useEntryEditor } from '@/components/
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Card, Empty, ErrorState, Skeleton } from '@/components/ui/bits';
-import { Field, Input, Segmented, Select, Textarea } from '@/components/ui/Field';
+import { DateField, Field, FieldRow, Input, Segmented, Select, Textarea } from '@/components/ui/Field';
 import { fmtDay, localDay } from '@/lib/dates';
 
 const TYPES = {
@@ -120,17 +120,15 @@ function WatchSheet({ item, onClose, onSaved }) {
       <Field label="Type" htmlFor="watch-type"><TypeSelect value={type} onChange={setType} /></Field>
       <Segmented value={status} options={TABS} onChange={setStatus} />
       {watched && (
-        <div className="grid grid-cols-2 gap-3">
-          <Field className="min-w-0" label="Watched on" htmlFor="watched-on">
-            <Input id="watched-on" type="date" required max={localDay()} value={watchedOn} onChange={(e) => setWatchedOn(e.target.value)} className="min-w-0 px-2" />
-          </Field>
+        <FieldRow>
+          <DateField label="Watched on" id="watched-on" required max={localDay()} value={watchedOn} onChange={setWatchedOn} />
           <Field label="Rating (optional)" htmlFor="watch-rating">
             <Select id="watch-rating" value={rating} onChange={(e) => setRating(e.target.value)}>
               <option value="">Unrated</option>
               {[5, 4, 3, 2, 1].map((n) => <option value={n} key={n}>{n} / 5</option>)}
             </Select>
           </Field>
-        </div>
+        </FieldRow>
       )}
       {!watched && item.watchedOn && <p className="text-sm text-muted">Saving as “To watch” clears the watched date and rating.</p>}
       <Field label="Notes (optional)" htmlFor="watch-notes">

@@ -7,9 +7,8 @@ import { useAction } from '@/api/hooks';
 import { cn } from '@/lib/cn';
 import { GOAL_HORIZON, GOAL_STATUS, GOAL_TYPE, PRIORITY } from '@/lib/labels';
 import { AreaSelect, GoalSelect } from '../pickers';
-import { Button } from '../ui/Button';
-import { Field, FormError, Input, Segmented, Select, Textarea } from '../ui/Field';
-import { Sheet } from '../ui/Sheet';
+import { Field, FieldRow, Input, Segmented, Select, Textarea } from '../ui/Field';
+import { FormSheet } from '../ui/FormSheet';
 
 const blank = {
   title: '',
@@ -46,8 +45,7 @@ export function GoalSheet({ goal, onClose }) {
 
   const save = useAction((body) => (editing ? api(`/goals/${goal.id}`, { method: 'PATCH', body }) : api('/goals', { method: 'POST', body })));
 
-  const submit = (e) => {
-    e.preventDefault();
+  const submit = () => {
     const body = {
       title: f.title,
       description: f.description ?? '',
@@ -75,123 +73,113 @@ export function GoalSheet({ goal, onClose }) {
   };
 
   return (
-    <Sheet
-      open
-      onClose={onClose}
-      size="lg"
+    <FormSheet
       title={editing ? 'Edit goal' : 'New goal'}
-      footer={
-        <>
-          <div className="flex-1" />
-          <Button variant="ghost" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" form="goal-form" loading={save.isPending} disabled={!f.title.trim()}>
-            {editing ? 'Save' : 'Create goal'}
-          </Button>
-        </>
-      }
+      size="lg"
+      onClose={onClose}
+      onSubmit={submit}
+      submitLabel={editing ? 'Save' : 'Create goal'}
+      disabled={!f.title.trim()}
+      busy={save.isPending}
+      error={errorText(save.error)}
     >
-      <form id="goal-form" onSubmit={submit} className="space-y-4 pt-1">
-        <Input value={f.title} onChange={set('title')} placeholder="e.g. Run a half marathon" className="text-base font-semibold" maxLength={200} aria-label="Title" />
-        <Field label="Why does this matter to you?">
-          <Textarea value={f.whyItMatters ?? ''} onChange={set('whyItMatters')} placeholder="The reason you'll read on hard days…" minRows={2} />
+      <Input value={f.title} onChange={set('title')} placeholder="e.g. Run a half marathon" className="text-base font-semibold" maxLength={200} aria-label="Title" />
+      <Field label="Why does this matter to you?">
+        <Textarea value={f.whyItMatters ?? ''} onChange={set('whyItMatters')} placeholder="The reason you'll read on hard days…" minRows={2} />
+      </Field>
+      <FieldRow>
+        <Field label="Life area" htmlFor="goal-area">
+          <AreaSelect id="goal-area" value={f.lifeAreaId} onChange={set('lifeAreaId')} />
         </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Life area" htmlFor="goal-area">
-            <AreaSelect id="goal-area" value={f.lifeAreaId} onChange={set('lifeAreaId')} />
+        <Field label="Target date" htmlFor="goal-date">
+          <Input id="goal-date" type="date" value={f.targetDate} onChange={set('targetDate')} />
+        </Field>
+      </FieldRow>
+
+      <Field label="How will you measure it?">
+        <Segmented
+          value={measurable ? 'number' : 'manual'}
+          onChange={(v) => setMeasurable(v === 'number')}
+          size="sm"
+          options={[
+            { value: 'manual', label: 'Progress %' },
+            { value: 'number', label: 'A number' },
+          ]}
+        />
+      </Field>
+      {measurable ? (
+        <div className="grid grid-cols-4 gap-2">
+          <Field label="Start">
+            <Input type="number" inputMode="decimal" step="any" value={f.startValue} onChange={set('startValue')} placeholder="82" />
           </Field>
-          <Field label="Target date" htmlFor="goal-date">
-            <Input id="goal-date" type="date" value={f.targetDate} onChange={set('targetDate')} />
+          <Field label="Now">
+            <Input type="number" inputMode="decimal" step="any" value={f.currentValue} onChange={set('currentValue')} placeholder="80" />
+          </Field>
+          <Field label="Target">
+            <Input type="number" inputMode="decimal" step="any" value={f.targetValue} onChange={set('targetValue')} placeholder="75" />
+          </Field>
+          <Field label="Unit">
+            <Input value={f.unit} onChange={set('unit')} placeholder="kg" maxLength={20} />
           </Field>
         </div>
-
-        <Field label="How will you measure it?">
-          <Segmented
-            value={measurable ? 'number' : 'manual'}
-            onChange={(v) => setMeasurable(v === 'number')}
-            size="sm"
-            options={[
-              { value: 'manual', label: 'Progress %' },
-              { value: 'number', label: 'A number' },
-            ]}
-          />
+      ) : (
+        <Field label={`Progress · ${f.progress}%`}>
+          <input type="range" min={0} max={100} step={5} value={f.progress} onChange={set('progress')} className="w-full accent-[var(--accent)]" />
         </Field>
-        {measurable ? (
-          <div className="grid grid-cols-4 gap-2">
-            <Field label="Start">
-              <Input type="number" inputMode="decimal" step="any" value={f.startValue} onChange={set('startValue')} placeholder="82" />
-            </Field>
-            <Field label="Now">
-              <Input type="number" inputMode="decimal" step="any" value={f.currentValue} onChange={set('currentValue')} placeholder="80" />
-            </Field>
-            <Field label="Target">
-              <Input type="number" inputMode="decimal" step="any" value={f.targetValue} onChange={set('targetValue')} placeholder="75" />
-            </Field>
-            <Field label="Unit">
-              <Input value={f.unit} onChange={set('unit')} placeholder="kg" maxLength={20} />
-            </Field>
-          </div>
-        ) : (
-          <Field label={`Progress · ${f.progress}%`}>
-            <input type="range" min={0} max={100} step={5} value={f.progress} onChange={set('progress')} className="w-full accent-[var(--accent)]" />
-          </Field>
-        )}
+      )}
 
-        <button type="button" onClick={() => setMore((m) => !m)} className="flex items-center gap-1 text-[13px] font-semibold text-accent">
-          <ChevronRight className={cn('h-4 w-4 transition', more && 'rotate-90')} /> More details
-        </button>
-        {more && (
-          <div className="animate-fade space-y-4">
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Status" htmlFor="goal-status">
-                <Select id="goal-status" value={f.status} onChange={set('status')}>
-                  {Object.entries(GOAL_STATUS).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Kind" htmlFor="goal-type">
-                <Select id="goal-type" value={f.type} onChange={set('type')}>
-                  {Object.entries(GOAL_TYPE).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Horizon" htmlFor="goal-horizon">
-                <Select id="goal-horizon" value={f.horizon ?? ''} onChange={(e) => set('horizon')(e.target.value || null)}>
-                  <option value="">—</option>
-                  {Object.entries(GOAL_HORIZON).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Priority" htmlFor="goal-priority">
-                <Select id="goal-priority" value={f.priority} onChange={set('priority')}>
-                  {Object.entries(PRIORITY).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-            </div>
-            <Field label="Part of a bigger goal" htmlFor="goal-parent">
-              <GoalSelect id="goal-parent" value={f.parentGoalId} onChange={set('parentGoalId')} exclude={goal?.id} emptyLabel="None (top-level goal)" />
+      <button type="button" onClick={() => setMore((m) => !m)} className="flex items-center gap-1 text-[13px] font-semibold text-accent">
+        <ChevronRight className={cn('h-4 w-4 transition', more && 'rotate-90')} /> More details
+      </button>
+      {more && (
+        <div className="animate-fade space-y-4">
+          <FieldRow>
+            <Field label="Status" htmlFor="goal-status">
+              <Select id="goal-status" value={f.status} onChange={set('status')}>
+                {Object.entries(GOAL_STATUS).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </Select>
             </Field>
-            <Field label="Description">
-              <Textarea value={f.description ?? ''} onChange={set('description')} placeholder="What does done look like?" minRows={2} />
+            <Field label="Kind" htmlFor="goal-type">
+              <Select id="goal-type" value={f.type} onChange={set('type')}>
+                {Object.entries(GOAL_TYPE).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </Select>
             </Field>
-          </div>
-        )}
-        <FormError>{errorText(save.error)}</FormError>
-      </form>
-    </Sheet>
+            <Field label="Horizon" htmlFor="goal-horizon">
+              <Select id="goal-horizon" value={f.horizon ?? ''} onChange={(e) => set('horizon')(e.target.value || null)}>
+                <option value="">—</option>
+                {Object.entries(GOAL_HORIZON).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Priority" htmlFor="goal-priority">
+              <Select id="goal-priority" value={f.priority} onChange={set('priority')}>
+                {Object.entries(PRIORITY).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </FieldRow>
+          <Field label="Part of a bigger goal" htmlFor="goal-parent">
+            <GoalSelect id="goal-parent" value={f.parentGoalId} onChange={set('parentGoalId')} exclude={goal?.id} emptyLabel="None (top-level goal)" />
+          </Field>
+          <Field label="Description">
+            <Textarea value={f.description ?? ''} onChange={set('description')} placeholder="What does done look like?" minRows={2} />
+          </Field>
+        </div>
+      )}
+    </FormSheet>
   );
 }

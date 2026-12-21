@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useGet } from '@/api/hooks';
 import { Empty, ErrorState, Skeleton } from '@/components/ui/bits';
-import { Field, Input, Select, Textarea } from '@/components/ui/Field';
+import { DateField, Field, FieldRow, Input, Select, Textarea } from '@/components/ui/Field';
 import { Sheet } from '@/components/ui/Sheet';
 import { addDays, fmtDay, localDay } from '@/lib/dates';
 import { meals, suggestedMeal } from '@/lib/food';
@@ -29,15 +29,10 @@ export function FoodSheet({ item, day, onClose, onSaved }) {
           {meals.map((name) => <option key={name}>{name}</option>)}
         </Select>
       </Field>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Date" htmlFor="food-date" className="min-w-0">
-          <Input id="food-date" className="min-w-0 px-2" type="date" required min="1000-01-01" max={localDay()}
-            value={date} onChange={(e) => setDate(e.target.value)} />
-        </Field>
-        <Field label="Time" htmlFor="food-time" className="min-w-0">
-          <Input id="food-time" className="min-w-0 px-2" type="time" required value={time} onChange={(e) => setTime(e.target.value)} />
-        </Field>
-      </div>
+      <FieldRow>
+        <DateField label="Date" id="food-date" required min="1000-01-01" max={localDay()} value={date} onChange={setDate} />
+        <DateField label="Time" id="food-time" type="time" required value={time} onChange={setTime} />
+      </FieldRow>
       <Field label="Calories (optional)" htmlFor="calories">
         <Input id="calories" type="number" inputMode="numeric" min="0" max="100000" step="1" value={calories}
           onChange={(e) => setCalories(e.target.value)} placeholder="kcal" />

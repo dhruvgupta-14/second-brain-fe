@@ -2,12 +2,12 @@ import { forwardRef, useEffect, useRef } from 'react';
 import { cn } from '@/lib/cn';
 
 const control =
-  'w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-[15px] text-ink placeholder:text-muted/70 transition outline-none focus:border-accent focus:ring-4 focus:ring-accent/15 disabled:opacity-60';
+  'min-w-0 w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-base sm:text-[15px] text-ink placeholder:text-muted/70 transition outline-none focus:border-accent focus:ring-4 focus:ring-accent/15 disabled:opacity-60';
 
 /** Label + control + hint/error, stacked. */
 export function Field({ label, hint, error, children, className, htmlFor }) {
   return (
-    <div className={cn('space-y-1.5', className)}>
+    <div className={cn('min-w-0 space-y-1.5', className)}>
       {label && (
         <label htmlFor={htmlFor} className="block text-[13px] font-semibold text-muted">
           {label}
@@ -22,6 +22,20 @@ export function Field({ label, hint, error, children, className, htmlFor }) {
 export const Input = forwardRef(function Input({ className, ...props }, ref) {
   return <input ref={ref} className={cn(control, className)} {...props} />;
 });
+
+/** Stack paired fields if their container is too narrow for native date/time controls. */
+export function FieldRow({ children }) {
+  return <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">{children}</div>;
+}
+
+export function DateField({ id, label, value, onChange, type = 'date', ...props }) {
+  return (
+    <Field label={label} htmlFor={id}>
+      <Input id={id} type={type} className="min-h-11 px-2.5" value={value}
+        onChange={(e) => onChange(e.target.value)} {...props} />
+    </Field>
+  );
+}
 
 /** Textarea that grows with its content. */
 export function Textarea({ className, value, minRows = 3, ...props }) {
@@ -94,5 +108,5 @@ export function Toggle({ checked, onChange, label }) {
 
 export function FormError({ children }) {
   if (!children) return null;
-  return <p className="rounded-xl bg-bad-soft px-3.5 py-2.5 text-sm font-medium text-bad">{children}</p>;
+  return <p role="alert" className="rounded-xl bg-bad-soft px-3.5 py-2.5 text-sm font-medium text-bad">{children}</p>;
 }

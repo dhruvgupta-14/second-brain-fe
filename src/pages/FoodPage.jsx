@@ -1,15 +1,16 @@
-import { ChevronLeft, ChevronRight, Copy, Pencil, Utensils } from 'lucide-react';
+import { Copy, Pencil, Utensils } from 'lucide-react';
 import { useState } from 'react';
 import { useGet } from '@/api/hooks';
 import { AddEntry, useEntryEditor } from '@/components/editors/EntrySheet';
 import { FoodSheet, RepeatMealSheet } from '@/components/editors/FoodSheet';
+import { PeriodPicker } from '@/components/ui/PeriodPicker';
 import { PageHeader } from '@/components/PageHeader';
-import { Stat } from '@/components/TrackerStats';
-import { Button, IconButton } from '@/components/ui/Button';
-import { Card, Empty, ErrorState, Progress, SectionTitle, Skeleton } from '@/components/ui/bits';
-import { Input } from '@/components/ui/Field';
-import { cn } from '@/lib/cn';
-import { addDays, fmtDay, localDay, parseDay, toDay } from '@/lib/dates';
+import { Stat, StatGrid } from '@/components/TrackerStats';
+import { Button } from '@/components/ui/Button';
+import { Card, Empty, ErrorState, SectionTitle, Skeleton } from '@/components/ui/bits';
+import { BarChart, ChartGrid, WeekChart } from '@/components/ui/Charts';
+import { fmtDay, localDay } from '@/lib/dates';
+import { validPeriod, weekDays } from '@/lib/periods';
 import { displayTime, minutes, weekStats } from '@/lib/food';
 import { duration } from '@/lib/sleep';
 
@@ -18,10 +19,10 @@ export function FoodPage() {
   const [repeat, setRepeat] = useState(false);
   const today = localDay();
   const date = editor.params.get('date');
-  const day = /^[1-9]\d{3}-\d{2}-\d{2}$/.test(date) && date <= today && toDay(parseDay(date)) === date ? date : today;
+  const day = validPeriod(date, 'day', today) ? date : today;
   const select = (date) => editor.setParams({ date }, { replace: true });
-  const monday = addDays(day, -((parseDay(day).getDay() + 6) % 7));
-  const week = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+  const week = weekDays(day);
+  const monday = week[0];
   const { data = [], isPending, error, refetch } = useGet('/food', { from: monday, to: week[6] });
   const stats = weekStats(data);
   const entries = stats.byDay.get(day) ?? [];
@@ -30,14 +31,7 @@ export function FoodPage() {
   return (
     <div>
       <PageHeader title="Food" actions={<AddEntry label="Log food" onClick={add} />} />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <IconButton label="Previous week" icon={ChevronLeft} variant="secondary" onClick={() => select(addDays(day, -7))} />
-        <Input aria-label="Food log date" className="w-auto min-w-0 bg-card px-2" type="date" value={day}
-          min="1000-01-01" max={today} onChange={(e) => e.target.value && select(e.target.value)} />
-        <IconButton label="Next week" icon={ChevronRight} variant="secondary" disabled={week[6] >= today}
-          onClick={() => select(addDays(day, 7) > today ? today : addDays(day, 7))} />
-        {today !== day && <Button variant="soft" onClick={() => select(today)}>Today</Button>}
-      </div>
+      <PeriodPicker label="Food log date" unit="week" value={day} onChange={select} max={today} />
       {isPending ? <Skeleton className="h-60" /> : error ? <ErrorState error={error} onRetry={refetch} /> : (
         <div className="space-y-4">
           <Card className="p-3 sm:p-5">
@@ -45,21 +39,9 @@ export function FoodPage() {
               <span>{fmtDay(monday, 'month')} – {fmtDay(week[6], 'month')}</span>
               <span>{stats.byDay.size} of 7 days logged</span>
             </div>
-            <div className="grid grid-cols-7 gap-1 sm:gap-2">
-              {week.map((d) => {
-                const count = stats.byDay.get(d)?.length ?? 0;
-                return (
-                  <button key={d} type="button" onClick={() => select(d)} aria-pressed={day === d} disabled={d > today}
-                    aria-label={`${fmtDay(d)}, ${count} entries`}
-                    className={cn('flex flex-col items-center gap-1 rounded-2xl py-2 text-xs font-semibold tabular-nums disabled:opacity-40',
-                      day === d ? 'bg-accent text-on-accent' : 'bg-sunken text-muted enabled:hover:text-accent')}>
-                    <span>{fmtDay(d, 'weekday')}</span>
-                    <span className="text-lg font-bold">{Number(d.slice(-2))}</span>
-                    <span className="flex items-center gap-1"><Utensils className="h-3 w-3" />{count || '–'}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <WeekChart label="Food entries this week" week={week} selected={day} onSelect={select} maxDate={today}
+              valueFor={(date) => stats.byDay.get(date)?.length} compact={String}
+              format={(count) => `${count} ${count === 1 ? 'entry' : 'entries'}`} />
             {entries.length > 0 && <DailyStats entries={entries} />}
           </Card>
 
@@ -87,14 +69,14 @@ function DailyStats({ entries }) {
   const recorded = entries.filter((item) => item.calories != null);
   const kcal = recorded.reduce((sum, entry) => sum + entry.calories, 0);
   return (
-    <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-line px-1 pt-4 sm:grid-cols-3 lg:grid-cols-5">
+    <StatGrid columns={5}>
       <Stat label="Meals & snacks" value={entries.length} />
       <Stat label="First meal" value={displayTime(first)} />
       <Stat label="Last meal" value={displayTime(last)} />
       <Stat label="Eating window" value={entries.length > 1 ? duration(minutes(last) - minutes(first)) : '—'} />
       <Stat label="Calories logged" value={recorded.length ? `${kcal.toLocaleString()} kcal` : '—'}
         detail={recorded.length < entries.length ? `${recorded.length} of ${entries.length} entries` : null} />
-    </dl>
+    </StatGrid>
   );
 }
 
@@ -121,21 +103,11 @@ function Timeline({ entries, open }) {
 
 function WeeklyStats({ stats }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Card className="p-5">
-        <SectionTitle>Meal consistency</SectionTitle>
-        <p className="mb-3 text-[13px] text-muted">Days each meal was logged this week</p>
-        <div className="space-y-3">
-          {stats.mealDays.map(([name, days]) => (
-            <div key={name} className="grid grid-cols-[1fr_1fr_auto] items-center gap-3 text-[13px]">
-              <span>{name}</span>
-              <Progress value={days.size / 7 * 100} />
-              <span className="font-semibold tabular-nums">{days.size} / 7</span>
-            </div>
-          ))}
-        </div>
-      </Card>
-      <Card className="p-5">
+    <ChartGrid>
+      <BarChart title="Meal consistency" subtitle="Days each meal was logged this week" max={7}
+        rows={stats.mealDays.map(([label, days]) => ({ label, value: days.size }))}
+        format={(days) => `${days} / 7`} />
+      <Card className="p-4 sm:p-5">
         <SectionTitle>Frequent foods</SectionTitle>
         {stats.frequent.length ? (
           <ul className="divide-y divide-line">
@@ -148,6 +120,6 @@ function WeeklyStats({ stats }) {
           </ul>
         ) : <p className="text-sm text-muted">Foods you log more than once this week will appear here. Separate foods with commas to track each one.</p>}
       </Card>
-    </div>
+    </ChartGrid>
   );
 }
