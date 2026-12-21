@@ -1,6 +1,7 @@
 import { validPeriod } from './periods.js';
 
 export const actions = [
+  { id: 'water', label: 'Water', hint: 'Hydration in ml', keywords: 'water' },
   { id: 'task', label: 'Task', hint: 'Something to do', keywords: 'todo deadline' },
   { id: 'link', label: 'Link', hint: 'Save a URL or reel', keywords: 'instagram youtube article website video library' },
   { id: 'note', label: 'Note', hint: 'A thought or idea', keywords: 'library text' },
@@ -20,6 +21,7 @@ export const actions = [
 ];
 
 const suggestions = {
+  'water': ['water'],
   decisions: ['decision'], countdowns: ['countdown'], reminders: ['reminder'], calendar: ['task', 'countdown', 'reminder'],
   library: ['link', 'note', 'file'], tasks: ['task'], goals: ['goal', 'task', 'habit'],
   areas: ['goal', 'task', 'habit'], habits: ['habit'], journal: ['journal'], buylist: ['buy'],
@@ -50,7 +52,14 @@ export function actionGroups(pathname, favourites, search) {
 }
 
 // Only carry context from the open section. Never propagate an edit ID or share payload.
+function healthDestination(id, pathname, search, today) {
+  const date = new URLSearchParams(search).get('date');
+  const keep = [('/' + id), '/calendar', '/timeline'].includes(pathname) && validPeriod(date, 'day', today);
+  return { to: '/' + id + '?add=1' + (keep ? '&date=' + date : '') };
+}
+
 export function quickDestination(id, { pathname, search }, today, detail) {
+  if (id === 'water') return healthDestination(id, pathname, search, today);
   if (['decision', 'countdown', 'reminder'].includes(id)) return { to: '/' + id + 's?add=1' };
   const path = { term: '/terms', expense: '/expenses', sleep: '/sleep', food: '/food', watchlist: '/watchlist' }[id];
   if (id === 'journal') return { to: '/journal/new' };

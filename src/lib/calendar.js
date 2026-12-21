@@ -10,6 +10,7 @@ export const categories = {
   reminder: ['Reminders', '#bb572c'],
   countdown: ['Countdowns', '#bf633f'],
   decision: ['Decisions', '#146b7e'],
+  water: ['Water', '#168cc0'],
   journal: ['Journal', '#b64f92'],
 };
 

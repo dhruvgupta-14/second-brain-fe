@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { BookOpenText, Film, Link2, ListChecks, Moon, NotebookPen, Repeat, Search, ShoppingCart,
   Star, StickyNote, Target, Upload, Utensils, Wallet } from 'lucide-react';
 import { Bell, Hourglass, Scale } from 'lucide-react';
+import { Droplets } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { localDay } from '@/lib/dates';
@@ -12,6 +13,7 @@ import { Input } from './ui/Field';
 import { Sheet } from './ui/Sheet';
 
 const icons = {
+  'water': Droplets,
   decision: Scale, countdown: Hourglass, reminder: Bell,
   task: ListChecks, link: Link2, note: StickyNote, file: Upload, habit: Repeat, goal: Target,
   buy: ShoppingCart, journal: NotebookPen, term: BookOpenText, sleep: Moon, watchlist: Film,

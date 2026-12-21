@@ -55,7 +55,7 @@ export function RemindersPage() {
   </div>;
 }
 
-function ReminderForm({ row, close }) {
+export function ReminderForm({ row, close }) {
   const initial = new Date(Date.now() + 3600000);
   const [title, setTitle] = useState(row.title || '');
   const [start, setDate] = useState(row.start || toDay(initial));
