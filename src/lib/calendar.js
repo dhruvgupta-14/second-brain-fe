@@ -4,6 +4,8 @@ import { weekDays } from './periods.js';
 export const categories = {
   task: ['Tasks', '#6555d9'], goal: ['Goals', '#3374c6'], habit: ['Habits', '#218663'],
   food: ['Food', '#bc790c'], sleep: ['Sleep', '#8874cc'], expense: ['Expenses', '#b25334'], watch: ['Watched', '#007d95'],
+  saved: ['Library', '#017981'],
+  term: ['Terms', '#9b691d'], buy: ['Purchases', '#a94161'],
   journal: ['Journal', '#b64f92'],
 };
 

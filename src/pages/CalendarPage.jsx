@@ -64,7 +64,7 @@ export function CalendarPage() {
             const entries = byDate.get(day) || [];
             const types = [...new Set(entries.map((e) => e.type))];
             return <button type="button" key={day} aria-label={fmtDay(day) + ', ' + entries.length + ' entries'} aria-pressed={date === day}
-              aria-current={today === day ? 'date' : undefined} onClick={() => pick(day)}
+              aria-current={today === day ? 'date' : undefined} onClick={() => set({ date: day, view: 'day' })}
               className={cn('flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-sm font-bold sm:min-h-16',
                 view === 'month' && !day.startsWith(date.slice(0, 7)) && 'text-muted',
                 day === today && 'ring-1 ring-accent', day === date ? 'bg-accent text-on-accent' : 'hover:bg-sunken')}>
@@ -76,7 +76,10 @@ export function CalendarPage() {
             </button>;
           })}
         </div>}
-        <h2 className="px-2 text-lg font-bold">{fmtDay(date, 'long')}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-1 px-2">
+          <h2 className="text-lg font-bold">{fmtDay(date, 'long')}</h2>
+          <Link className="py-2 text-sm font-semibold text-accent-ink" to={'/timeline?date=' + date}>Full timeline →</Link>
+        </div>
         <Agenda events={byDate.get(date) || []} />
       </Card>}
   </div>;

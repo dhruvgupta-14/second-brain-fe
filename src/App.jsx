@@ -37,6 +37,7 @@ const SleepPage = lazyPage(() => import('./pages/SleepPage'), 'SleepPage');
 const TasksPage = lazyPage(() => import('./pages/TasksPage'), 'TasksPage');
 const TermsPage = lazyPage(() => import('./pages/TermsPage'), 'TermsPage');
 const CalendarPage = lazyPage(() => import('./pages/CalendarPage'), 'CalendarPage');
+const TimelinePage = lazyPage(() => import('./pages/TimelinePage'), 'TimelinePage');
 const TodayPage = lazyPage(() => import('./pages/TodayPage'), 'TodayPage');
 const WatchlistPage = lazyPage(() => import('./pages/WatchlistPage'), 'WatchlistPage');
 const VaultPage = lazyPage(() => import('./vault/VaultPage'), 'VaultPage');
@@ -112,6 +113,7 @@ const router = createBrowserRouter([
           // The phone's share sheet sends links here (see the manifest's share_target).
           { path: 'share', element: <ShareRedirect /> },
           { path: 'calendar', element: <CalendarPage /> },
+          { path: 'timeline', element: <TimelinePage /> },
           { path: 'tasks', element: <TasksPage /> },
           { path: 'habits', element: <HabitsPage /> },
           { path: 'goals', element: <GoalsPage /> },
