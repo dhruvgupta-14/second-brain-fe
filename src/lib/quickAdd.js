@@ -1,6 +1,7 @@
 import { validPeriod } from './periods.js';
 
 export const actions = [
+  { id: 'weight', label: 'Weight', hint: 'Measurements in kg and cm', keywords: 'weight' },
   { id: 'water', label: 'Water', hint: 'Hydration in ml', keywords: 'water' },
   { id: 'task', label: 'Task', hint: 'Something to do', keywords: 'todo deadline' },
   { id: 'link', label: 'Link', hint: 'Save a URL or reel', keywords: 'instagram youtube article website video library' },
@@ -21,6 +22,7 @@ export const actions = [
 ];
 
 const suggestions = {
+  'weight': ['weight'],
   'water': ['water'],
   decisions: ['decision'], countdowns: ['countdown'], reminders: ['reminder'], calendar: ['task', 'countdown', 'reminder'],
   library: ['link', 'note', 'file'], tasks: ['task'], goals: ['goal', 'task', 'habit'],
@@ -59,6 +61,7 @@ function healthDestination(id, pathname, search, today) {
 }
 
 export function quickDestination(id, { pathname, search }, today, detail) {
+  if (id === 'weight') return healthDestination(id, pathname, search, today);
   if (id === 'water') return healthDestination(id, pathname, search, today);
   if (['decision', 'countdown', 'reminder'].includes(id)) return { to: '/' + id + 's?add=1' };
   const path = { term: '/terms', expense: '/expenses', sleep: '/sleep', food: '/food', watchlist: '/watchlist' }[id];

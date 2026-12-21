@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 
 import { Droplets } from 'lucide-react';
+import { ScaleIcon } from 'lucide-react';
 export const today = { to: '/', label: 'Today', icon: Sun, keywords: 'home dashboard' };
 export const tasks = { to: '/tasks', label: 'Tasks', icon: ListChecks, keywords: 'todo to-do done' };
 export const library = { to: '/library', label: 'Library', icon: Library, keywords: 'links notes files reels instagram saved' };
@@ -28,6 +29,7 @@ export const groups = [
       { to: '/sleep', label: 'Sleep', icon: Moon, keywords: 'nap rest' },
       { to: '/food', label: 'Food', icon: Utensils, keywords: 'meals snacks calories' },
       { to: '/water', label: 'Water', icon: Droplets, keywords: 'Hydration in ml' },
+      { to: '/weight', label: 'Weight', icon: ScaleIcon, keywords: 'Measurements in kg and cm' },
     ],
   },
   {

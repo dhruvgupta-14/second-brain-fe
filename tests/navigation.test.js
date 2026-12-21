@@ -18,6 +18,7 @@ test('keeps mobile tabs stable and every section discoverable once', () => {
     '/countdowns',
     '/decisions',
     '/water',
+    '/weight',
   ].sort());
   assert.equal(passwords.reloadDocument, true);
 });

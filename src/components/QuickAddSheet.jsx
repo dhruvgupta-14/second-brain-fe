@@ -3,6 +3,7 @@ import { BookOpenText, Film, Link2, ListChecks, Moon, NotebookPen, Repeat, Searc
   Star, StickyNote, Target, Upload, Utensils, Wallet } from 'lucide-react';
 import { Bell, Hourglass, Scale } from 'lucide-react';
 import { Droplets } from 'lucide-react';
+import { ScaleIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { localDay } from '@/lib/dates';
@@ -13,6 +14,7 @@ import { Input } from './ui/Field';
 import { Sheet } from './ui/Sheet';
 
 const icons = {
+  'weight': ScaleIcon,
   'water': Droplets,
   decision: Scale, countdown: Hourglass, reminder: Bell,
   task: ListChecks, link: Link2, note: StickyNote, file: Upload, habit: Repeat, goal: Target,

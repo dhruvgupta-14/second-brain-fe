@@ -11,6 +11,7 @@ export const categories = {
   countdown: ['Countdowns', '#bf633f'],
   decision: ['Decisions', '#146b7e'],
   water: ['Water', '#168cc0'],
+  weight: ['Weight', '#218169'],
   journal: ['Journal', '#b64f92'],
 };
 
