@@ -14,7 +14,12 @@ The app you use every day:
 
 - **Passwords** opens the encrypted vault in a dedicated view. Use **New login** after unlocking.
 
-Find the sections in the sidebar or **More** on mobile. Tap a saved entry to edit or delete it.
+### Navigation
+
+- On mobile, open **More** and type a section name or a related word such as **budget** or **nap**. Use **Search entries** to search saved content.
+- On desktop, click the panel icon beside Second Brain to switch between the full sidebar and icons. Tablets start with icons. Select a group heading to expand or collapse it.
+- Tap a star beside a section to keep it in **Favourites**. On desktop, hover over a row or focus it with the keyboard to reveal its star. **Recent** shows up to three other recently visited sections.
+- These preferences stay on this device. Recent history records only section paths and excludes the vault, settings, individual entry IDs and search text.
 
 ### Password vault
 
@@ -78,6 +83,7 @@ Installation, the Share menu and Passwords need a secure context. Use HTTPS on y
 | --- | --- |
 | `npm run dev` | Dev server with hot reload (http://localhost:5173) |
 | `npm run build` | Production build into `dist/`, including the service worker that makes it installable |
+| `npm test` | Run the client tests with Node.js |
 | `npm run preview` | Serve the production build locally (http://localhost:4173, so add that to `FRONTEND_URL`), handy for testing the PWA |
 | `npm run icons` | Regenerate the app icons from `public/icon.svg` |
 
