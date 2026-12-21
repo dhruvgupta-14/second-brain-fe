@@ -46,8 +46,8 @@ function Editor({ entry }) {
   const dirty = JSON.stringify(f) !== JSON.stringify(initial.current);
   const dirtyRef = useRef(dirty);
   dirtyRef.current = dirty;
-  const save = useAction((payload) => (entry ? api(`/journal/${entry.id}`, { method: 'PATCH', body: payload }) : api('/journal', { method: 'POST', body: payload })));
-  const remove = useAction(() => api(`/journal/${entry.id}`, { method: 'DELETE' }));
+  const save = useAction('/journal', (payload) => (entry ? api(`/journal/${entry.id}`, { method: 'PATCH', body: payload }) : api('/journal', { method: 'POST', body: payload })));
+  const remove = useAction('/journal', () => api(`/journal/${entry.id}`, { method: 'DELETE' }));
 
   const submit = useCallback(() => {
     if (!f.body.trim() || save.isPending) return;

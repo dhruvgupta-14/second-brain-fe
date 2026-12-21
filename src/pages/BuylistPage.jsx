@@ -155,7 +155,7 @@ function BuyRow({ item }) {
   const today = localDay();
   const overdue = item.status === 'WANT' && item.targetDate && item.targetDate < today;
 
-  const setStatus = useAction((status) => api(`/buylist/${item.id}`, { method: 'PATCH', body: { status } }));
+  const setStatus = useAction('/buylist', (status) => api(`/buylist/${item.id}`, { method: 'PATCH', body: { status } }));
   // mutateAsync, not mutate(…, { onSuccess }): the row leaves this tab as soon as the list refreshes,
   // and per-call callbacks are dropped once the component unmounts.
   const change = (status, done) =>

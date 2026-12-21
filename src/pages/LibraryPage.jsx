@@ -78,7 +78,7 @@ export function LibraryPage() {
   const items = data?.pages.flatMap((p) => p.items) ?? [];
   const total = data?.pages[0]?.total ?? 0;
 
-  const emptyTrash = useAction(() => api('/items/trash', { method: 'DELETE' }));
+  const emptyTrash = useAction('/items', () => api('/items/trash', { method: 'DELETE' }));
 
   // Load more automatically when the end of the grid scrolls into view.
   const sentinel = useRef(null);

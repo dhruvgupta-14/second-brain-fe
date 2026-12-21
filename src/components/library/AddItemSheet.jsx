@@ -35,7 +35,7 @@ export function AddItemSheet({ initial = {}, onClose, onSaved }) {
   const fileInput = useRef(null);
   const { data: tagList = [] } = useGet('/items/tags');
 
-  const save = useAction(async () => {
+  const save = useAction('/items', async () => {
     const links = { goalId: goalId || null, lifeAreaId: lifeAreaId || null };
     if (tab === 'link') return api('/items', { method: 'POST', body: { url: url.trim(), title: title.trim() || undefined, tags, ...links } });
     if (tab === 'note') return api('/items', { method: 'POST', body: { content, title: title.trim() || undefined, tags, ...links } });

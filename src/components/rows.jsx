@@ -1,3 +1,4 @@
+import { affectedQueries } from '@/api/affectedQueries';
 import { useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, Clock, Flame, Target } from 'lucide-react';
 import { toast } from 'sonner';
@@ -12,10 +13,10 @@ import { CheckCircle } from './ui/bits';
 /** Tick a task done / undone (instantly on screen), with an Undo toast. */
 export function useToggleTask() {
   const qc = useQueryClient();
-  const toggle = useAction(({ id, done }) => api(`/tasks/${id}`, { method: 'PATCH', body: { status: done ? 'DONE' : 'TODO' } }));
+  const toggle = useAction('/tasks', ({ id, done }) => api(`/tasks/${id}`, { method: 'PATCH', body: { status: done ? 'DONE' : 'TODO' } }));
   const run = (task, done) => {
-    qc.setQueriesData({ queryKey: ['data'] }, (old) => mapById(old, task.id, (t) => ({ ...t, status: done ? 'DONE' : 'TODO' })));
-    toggle.mutate({ id: task.id, done }, { onError: () => qc.invalidateQueries({ queryKey: ['data'] }) });
+    qc.setQueriesData(affectedQueries('/tasks'), (old) => mapById(old, task.id, (t) => ({ ...t, status: done ? 'DONE' : 'TODO' })));
+    toggle.mutate({ id: task.id, done }, { onError: () => qc.invalidateQueries(affectedQueries('/tasks')) });
   };
   return (task, done) => {
     run(task, done);
@@ -90,11 +91,11 @@ export function TaskRow({ task, showMeta = true, showDueDate = true, onToggle })
 /** Check a habit for a given day. Optimistically flips stats so the tap feels instant. */
 export function useLogHabit() {
   const qc = useQueryClient();
-  const log = useAction(({ id, date, completed }) => api(`/habits/${id}/log`, { method: 'POST', body: { date, completed, today: localDay() } }));
+  const log = useAction('/habits', ({ id, date, completed }) => api(`/habits/${id}/log`, { method: 'POST', body: { date, completed, today: localDay() } }));
   return (habit, date, completed) => {
     // Instant feedback on every cached list that contains this habit.
-    qc.setQueriesData({ queryKey: ['data'] }, (old) => flipHabit(old, habit.id, date, completed));
-    log.mutate({ id: habit.id, date, completed }, { onError: () => qc.invalidateQueries({ queryKey: ['data'] }) });
+    qc.setQueriesData(affectedQueries('/habits'), (old) => flipHabit(old, habit.id, date, completed));
+    log.mutate({ id: habit.id, date, completed }, { onError: () => qc.invalidateQueries(affectedQueries('/habits')) });
   };
 }
 

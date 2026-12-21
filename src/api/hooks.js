@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { affectedQueries } from './affectedQueries';
 import { api } from './client';
 
-/** Every data query lives under ['data', …] so one call refreshes everything after a change. */
 export function useGet(path, query, options = {}) {
   return useQuery({
     queryKey: ['data', path, query ?? {}],
@@ -11,27 +11,10 @@ export function useGet(path, query, options = {}) {
   });
 }
 
-/**
- * A write. `path` may depend on the variables; `body` picks what to send (default: the variables).
- * On success every data query is refreshed: it's one person's data, so this is cheap and
- * guarantees counts, streaks and progress never go stale.
- */
-export function useMutate(method, path, body) {
+/** Name the resource being written so related lists, details and summaries refresh together. */
+export function useAction(resource, fn) {
   const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (vars) =>
-      api(typeof path === 'function' ? path(vars) : path, {
-        method,
-        body: method === 'DELETE' ? undefined : body ? body(vars) : vars,
-      }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['data'] }),
-  });
-}
-
-/** Run any async function as a mutation that refreshes data afterwards. */
-export function useAction(fn) {
-  const qc = useQueryClient();
-  return useMutation({ mutationFn: fn, onSuccess: () => qc.invalidateQueries({ queryKey: ['data'] }) });
+  return useMutation({ mutationFn: fn, onSuccess: () => qc.invalidateQueries(affectedQueries(resource)) });
 }
 
 /** Library list with "load more" pages. */

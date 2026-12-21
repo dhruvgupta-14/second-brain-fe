@@ -53,8 +53,8 @@ export function BuySheet({ item, onClose }) {
   }));
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v?.target ? v.target.value : v }));
 
-  const save = useAction((body) => (editing ? api(`/buylist/${item.id}`, { method: 'PATCH', body }) : api('/buylist', { method: 'POST', body })));
-  const remove = useAction(() => api(`/buylist/${item.id}`, { method: 'DELETE' }));
+  const save = useAction('/buylist', (body) => (editing ? api(`/buylist/${item.id}`, { method: 'PATCH', body }) : api('/buylist', { method: 'POST', body })));
+  const remove = useAction('/buylist', () => api(`/buylist/${item.id}`, { method: 'DELETE' }));
 
   const submit = () => {
     save.mutate(

@@ -1,0 +1,33 @@
+// A goal or area deletion also detaches the linked rows. Other edits have narrower effects.
+const linked = ['/tasks', '/habits', '/items', '/buylist', '/goals', '/areas', '/dashboard', '/today'];
+const dependencies = {
+  '/areas': linked,
+  '/goals': linked,
+  '/tasks': ['/areas', '/goals', '/today', '/dashboard'],
+  '/habits': ['/areas', '/goals', '/today', '/dashboard'],
+  '/items': ['/areas', '/goals', '/today', '/dashboard'],
+  '/journal': ['/today', '/dashboard'],
+  '/food': ['/today/summary'],
+  '/sleep': ['/today/summary'],
+  '/expenses': ['/today/summary'],
+  '/budgets': ['/expenses'],
+  '/watchlist': [],
+  '/terms': [],
+  '/buylist': [],
+};
+
+export function affectedQueries(resource) {
+  const paths = dependencies[resource];
+  return {
+    queryKey: ['data'],
+    predicate: ({ queryKey: [, path] }) => {
+      if (resource === '/auth') return false;
+      // Full reset and unrecognised future writes keep the safe invalidation fallback.
+      if (!paths) return true;
+      if (path === '/search') return resource !== '/budgets';
+      if (path === '/today/summary') return paths.includes(path);
+      const root = '/' + path.split('/')[1];
+      return root === resource || paths.includes(root);
+    },
+  };
+}

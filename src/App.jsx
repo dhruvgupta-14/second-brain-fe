@@ -1,3 +1,5 @@
+import { lazy, Suspense } from 'react';
+import { useLocalCalendar } from './lib/useLocalCalendar';
 import { Compass, RotateCcw } from 'lucide-react';
 import { createBrowserRouter, Link, Navigate, Outlet, RouterProvider, useLocation, useRouteError } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
@@ -6,24 +8,37 @@ import { AppShell } from './components/AppShell';
 import { EditorsProvider } from './components/editors/EditorsProvider';
 import { Button } from './components/ui/Button';
 import { Empty, Spinner } from './components/ui/bits';
-import { AreaDetailPage } from './pages/AreaDetailPage';
-import { AreasPage } from './pages/AreasPage';
-import { BuylistPage } from './pages/BuylistPage';
-import { ExpensesPage } from './pages/ExpensesPage';
-import { FoodPage } from './pages/FoodPage';
-import { GoalDetailPage } from './pages/GoalDetailPage';
-import { GoalsPage } from './pages/GoalsPage';
-import { HabitsPage } from './pages/HabitsPage';
-import { JournalEditorPage } from './pages/JournalEditorPage';
-import { JournalPage } from './pages/JournalPage';
-import { LibraryPage } from './pages/LibraryPage';
-import { SettingsPage } from './pages/SettingsPage';
-import { SleepPage } from './pages/SleepPage';
-import { TasksPage } from './pages/TasksPage';
-import { TermsPage } from './pages/TermsPage';
-import { TodayPage } from './pages/TodayPage';
-import { WatchlistPage } from './pages/WatchlistPage';
-import { VaultPage } from './vault/VaultPage';
+
+function lazyPage(load, name) {
+  const Component = lazy(async () => ({ default: (await load())[name] }));
+  return function Page() {
+    useLocalCalendar();
+    return (
+      <Suspense fallback={<div role="status" aria-label="Loading page" className="grid min-h-52 place-items-center"><Spinner /></div>}>
+        <Component />
+      </Suspense>
+    );
+  };
+}
+
+const AreaDetailPage = lazyPage(() => import('./pages/AreaDetailPage'), 'AreaDetailPage');
+const AreasPage = lazyPage(() => import('./pages/AreasPage'), 'AreasPage');
+const BuylistPage = lazyPage(() => import('./pages/BuylistPage'), 'BuylistPage');
+const ExpensesPage = lazyPage(() => import('./pages/ExpensesPage'), 'ExpensesPage');
+const FoodPage = lazyPage(() => import('./pages/FoodPage'), 'FoodPage');
+const GoalDetailPage = lazyPage(() => import('./pages/GoalDetailPage'), 'GoalDetailPage');
+const GoalsPage = lazyPage(() => import('./pages/GoalsPage'), 'GoalsPage');
+const HabitsPage = lazyPage(() => import('./pages/HabitsPage'), 'HabitsPage');
+const JournalEditorPage = lazyPage(() => import('./pages/JournalEditorPage'), 'JournalEditorPage');
+const JournalPage = lazyPage(() => import('./pages/JournalPage'), 'JournalPage');
+const LibraryPage = lazyPage(() => import('./pages/LibraryPage'), 'LibraryPage');
+const SettingsPage = lazyPage(() => import('./pages/SettingsPage'), 'SettingsPage');
+const SleepPage = lazyPage(() => import('./pages/SleepPage'), 'SleepPage');
+const TasksPage = lazyPage(() => import('./pages/TasksPage'), 'TasksPage');
+const TermsPage = lazyPage(() => import('./pages/TermsPage'), 'TermsPage');
+const TodayPage = lazyPage(() => import('./pages/TodayPage'), 'TodayPage');
+const WatchlistPage = lazyPage(() => import('./pages/WatchlistPage'), 'WatchlistPage');
+const VaultPage = lazyPage(() => import('./vault/VaultPage'), 'VaultPage');
 
 /** Signed in → the app. Signed out → the lock screen (the URL is kept, so shared links still land). */
 function Gate({ vault = false }) {

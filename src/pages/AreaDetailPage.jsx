@@ -17,7 +17,7 @@ import { AREA_EMOJIS, areaIcon } from '@/lib/areaIcon';
 import { cn } from '@/lib/cn';
 import { localDay } from '@/lib/dates';
 import { GoalCard } from './GoalsPage';
-import { QuickTask } from './TodayPage';
+import { QuickTask } from '@/components/QuickTask';
 
 export function AreaDetailPage() {
   const { id } = useParams();
@@ -25,8 +25,8 @@ export function AreaDetailPage() {
   const editors = useEditors();
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
-  const patch = useAction((body) => api(`/areas/${id}`, { method: 'PATCH', body }));
-  const remove = useAction(() => api(`/areas/${id}`, { method: 'DELETE' }));
+  const patch = useAction('/areas', (body) => api(`/areas/${id}`, { method: 'PATCH', body }));
+  const remove = useAction('/areas', () => api(`/areas/${id}`, { method: 'DELETE' }));
 
   if (isPending) return <Skeleton className="h-96" />;
   if (error) return <ErrorState error={error} onRetry={refetch} />;
@@ -161,7 +161,7 @@ function EditAreaSheet({ area, onClose }) {
   const [name, setName] = useState(area.name);
   const [description, setDescription] = useState(area.description ?? '');
   const [icon, setIcon] = useState(areaIcon(area));
-  const save = useAction((body) => api(`/areas/${area.id}`, { method: 'PATCH', body }));
+  const save = useAction('/areas', (body) => api(`/areas/${area.id}`, { method: 'PATCH', body }));
   const submit = (e) => {
     e.preventDefault();
     save.mutate({ name, description: description || null, icon }, { onSuccess: () => (toast.success('Saved'), onClose()) });

@@ -1,9 +1,9 @@
-import { addDays, parseDay, toDay } from './dates.js';
+import { addDays, mondayOf, parseDay, toDay } from './dates.js';
 
 export function weekDays(day) {
-  const offset = (parseDay(day).getDay() + 6) % 7;
+  const monday = mondayOf(day);
   // The first and last supported years can have a partial week at the boundary.
-  return Array.from({ length: 7 }, (_, i) => addDays(day, i - offset))
+  return Array.from({ length: 7 }, (_, i) => addDays(monday, i))
     .filter((date) => date.length === 10);
 }
 

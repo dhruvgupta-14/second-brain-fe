@@ -17,8 +17,8 @@ import { CategoryBadge, ItemThumb } from './ItemCard';
 function InstagramCover({ item, dirty, inTrash }) {
   const input = useRef(null);
   const [failed, setFailed] = useState(false);
-  const refresh = useAction(() => api(`/items/${item.id}/preview`, { method: 'POST' }));
-  const cover = useAction((file) => {
+  const refresh = useAction('/items', () => api(`/items/${item.id}/preview`, { method: 'POST' }));
+  const cover = useAction('/items', (file) => {
     const body = new FormData();
     body.append('file', file);
     return upload(`/items/${item.id}/cover`, body);
@@ -76,9 +76,9 @@ export function ItemSheet({ id, onClose }) {
       });
   }, [item]);
 
-  const patch = useAction((body) => api(`/items/${id}`, { method: 'PATCH', body }));
-  const trash = useAction((permanent) => api(`/items/${id}`, { method: 'DELETE', query: permanent ? { permanent: 'true' } : undefined }));
-  const restore = useAction(() => api(`/items/${id}/restore`, { method: 'POST' }));
+  const patch = useAction('/items', (body) => api(`/items/${id}`, { method: 'PATCH', body }));
+  const trash = useAction('/items', (permanent) => api(`/items/${id}`, { method: 'DELETE', query: permanent ? { permanent: 'true' } : undefined }));
+  const restore = useAction('/items', () => api(`/items/${id}/restore`, { method: 'POST' }));
 
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v?.target ? v.target.value : v }));
   const dirty =

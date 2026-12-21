@@ -100,7 +100,7 @@ function InstallCard() {
 function ChangePassword() {
   const [f, setF] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
-  const change = useAction((body) => api('/auth/change-password', { method: 'POST', body }));
+  const change = useAction('/auth', (body) => api('/auth/change-password', { method: 'POST', body }));
   const submit = (e) => {
     e.preventDefault();
     change.mutate(f, {
@@ -137,7 +137,7 @@ function DangerZone() {
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const wipe = useAction((body) => api('/settings/delete-all', { method: 'POST', body }));
+  const wipe = useAction('/settings', (body) => api('/settings/delete-all', { method: 'POST', body }));
   return (
     <Card className="space-y-3 border-bad/30 p-5">
       <SectionTitle icon={Trash2}>Start over</SectionTitle>

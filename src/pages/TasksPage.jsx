@@ -9,7 +9,7 @@ import { Card, Empty, ErrorState, Skeleton } from '@/components/ui/bits';
 import { Segmented } from '@/components/ui/Field';
 import { addDays, fmtDay, localDay, toDay } from '@/lib/dates';
 import { useEditParam } from '@/lib/useEditParam';
-import { QuickTask } from './TodayPage';
+import { QuickTask } from '@/components/QuickTask';
 
 const PRIORITY_RANK = { HIGH: 0, MEDIUM: 1, LOW: 2 };
 

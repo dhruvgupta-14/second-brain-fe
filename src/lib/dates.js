@@ -14,11 +14,21 @@ export const addDays = (day, n) => {
   return toDay(d);
 };
 export const diffDays = (from, to) => Math.round((parseDay(to).getTime() - parseDay(from).getTime()) / 86_400_000);
-export const startOfLocalDayISO = () => {
-  const d = new Date();
+export const startOfLocalDayISO = (day = localDay()) => {
+  const d = parseDay(day);
   d.setHours(0, 0, 0, 0);
   return d.toISOString();
 };
+
+export const mondayOf = (day) => addDays(day, -((parseDay(day).getDay() + 6) % 7));
+
+export function dayBounds(today = localDay()) {
+  return { today, since: startOfLocalDayISO(today), weekSince: startOfLocalDayISO(mondayOf(today)) };
+}
+
+export function nextMidnight(now = new Date()) {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+}
 
 const STYLES = {
   short: { day: 'numeric', month: 'short', year: 'numeric' },

@@ -43,7 +43,7 @@ export function GoalSheet({ goal, onClose }) {
   const [more, setMore] = useState(editing);
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v?.target ? v.target.value : v }));
 
-  const save = useAction((body) => (editing ? api(`/goals/${goal.id}`, { method: 'PATCH', body }) : api('/goals', { method: 'POST', body })));
+  const save = useAction('/goals', (body) => (editing ? api(`/goals/${goal.id}`, { method: 'PATCH', body }) : api('/goals', { method: 'POST', body })));
 
   const submit = () => {
     const body = {

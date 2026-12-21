@@ -17,7 +17,7 @@ import { LineChart } from '@/components/ui/LineChart';
 import { daysFrom, fmtDay, localDay, timeAgo } from '@/lib/dates';
 import { GOAL_STATUS, STATUS_COLOR } from '@/lib/labels';
 import { GoalCard } from './GoalsPage';
-import { QuickTask } from './TodayPage';
+import { QuickTask } from '@/components/QuickTask';
 
 export function GoalDetailPage() {
   const { id } = useParams();
@@ -26,8 +26,8 @@ export function GoalDetailPage() {
   const { data: areas = [] } = useAreas();
   const editors = useEditors();
   const navigate = useNavigate();
-  const patch = useAction((body) => api(`/goals/${id}`, { method: 'PATCH', body }));
-  const remove = useAction(() => api(`/goals/${id}`, { method: 'DELETE' }));
+  const patch = useAction('/goals', (body) => api(`/goals/${id}`, { method: 'PATCH', body }));
+  const remove = useAction('/goals', () => api(`/goals/${id}`, { method: 'DELETE' }));
 
   if (isPending)
     return (
@@ -210,8 +210,8 @@ function ManualProgress({ goal, onSave }) {
 function Measurements({ goal: g }) {
   const [value, setValue] = useState('');
   const [note, setNote] = useState('');
-  const log = useAction((body) => api(`/goals/${g.id}/progress`, { method: 'POST', body, query: { today: localDay() } }));
-  const removeEntry = useAction((entryId) => api(`/goals/${g.id}/progress/${entryId}`, { method: 'DELETE' }));
+  const log = useAction('/goals', (body) => api(`/goals/${g.id}/progress`, { method: 'POST', body, query: { today: localDay() } }));
+  const removeEntry = useAction('/goals', (entryId) => api(`/goals/${g.id}/progress/${entryId}`, { method: 'DELETE' }));
   const current = g.currentValue ?? g.startValue;
   const entries = g.progressEntries ?? [];
 

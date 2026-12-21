@@ -22,8 +22,8 @@ export function HabitSheet({ habit, onClose }) {
   }));
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v?.target ? v.target.value : v }));
 
-  const save = useAction((body) => (editing ? api(`/habits/${habit.id}`, { method: 'PATCH', body }) : api('/habits', { method: 'POST', body })));
-  const remove = useAction(() => api(`/habits/${habit.id}`, { method: 'DELETE' }));
+  const save = useAction('/habits', (body) => (editing ? api(`/habits/${habit.id}`, { method: 'PATCH', body }) : api('/habits', { method: 'POST', body })));
+  const remove = useAction('/habits', () => api(`/habits/${habit.id}`, { method: 'DELETE' }));
 
   const submit = () => {
     const body = {

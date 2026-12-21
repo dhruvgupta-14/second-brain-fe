@@ -16,8 +16,8 @@ export function TaskSheet({ task, onClose }) {
   const [f, setF] = useState(() => ({ ...blank, ...task, dueDate: task?.dueDate ?? '', estimatedMinutes: task?.estimatedMinutes ?? '' }));
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v?.target ? v.target.value : v }));
 
-  const save = useAction((body) => (editing ? api(`/tasks/${task.id}`, { method: 'PATCH', body }) : api('/tasks', { method: 'POST', body })));
-  const remove = useAction(() => api(`/tasks/${task.id}`, { method: 'DELETE' }));
+  const save = useAction('/tasks', (body) => (editing ? api(`/tasks/${task.id}`, { method: 'PATCH', body }) : api('/tasks', { method: 'POST', body })));
+  const remove = useAction('/tasks', () => api(`/tasks/${task.id}`, { method: 'DELETE' }));
 
   const submit = () => {
     save.mutate(

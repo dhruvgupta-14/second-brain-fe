@@ -65,7 +65,7 @@ export function EntrySearch({ label, onChange }) {
 }
 
 export function EntrySheet({ title, path, id, body, disabled, onClose, onSaved, children }) {
-  const change = useAction((method) => api(id ? `${path}/${id}` : path, { method, body: method === 'DELETE' ? undefined : body }));
+  const change = useAction(path, (method) => api(id ? `${path}/${id}` : path, { method, body: method === 'DELETE' ? undefined : body }));
   const busy = change.isPending;
   const submit = (method) => {
     if (busy) return;

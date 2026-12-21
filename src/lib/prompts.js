@@ -13,7 +13,8 @@ export const JOURNAL_PROMPTS = [
 
 /** A stable prompt for each calendar day, so the suggestion doesn't change on every visit. */
 export function promptOfTheDay(now = new Date()) {
-  const start = new Date(now.getFullYear(), 0, 0).getTime();
-  const dayOfYear = Math.floor((now.getTime() - start) / 86_400_000);
+  // Compare the calendar fields so a short or long DST day cannot change the prompt.
+  const year = now.getFullYear();
+  const dayOfYear = (Date.UTC(year, now.getMonth(), now.getDate()) - Date.UTC(year, 0, 0)) / 86_400_000;
   return JOURNAL_PROMPTS[dayOfYear % JOURNAL_PROMPTS.length];
 }

@@ -10,7 +10,7 @@ import { Card, ErrorState, Progress, Ring, SectionTitle, Skeleton } from '@/comp
 import { Field, FormError, Input } from '@/components/ui/Field';
 import { Sheet } from '@/components/ui/Sheet';
 import { areaIcon } from '@/lib/areaIcon';
-import { localDay, startOfLocalDayISO, timeAgo } from '@/lib/dates';
+import { dayBounds, timeAgo } from '@/lib/dates';
 
 const plural = (n, word) => (n ? `${n} ${word}${n === 1 ? '' : 's'}` : null);
 
@@ -19,7 +19,7 @@ const KIND_ICON = { goal: Target, task: CheckCircle2, habit: Repeat, journal: Bo
 export function AreasPage() {
   const [showArchived, setShowArchived] = useState(false);
   const [adding, setAdding] = useState(false);
-  const dash = useGet('/dashboard', { today: localDay(), since: startOfLocalDayISO() });
+  const dash = useGet('/dashboard', dayBounds());
   const areas = useGet('/areas', { includeArchived: showArchived ? 'true' : undefined });
 
   if (dash.error) return <ErrorState error={dash.error} onRetry={dash.refetch} />;
@@ -160,7 +160,7 @@ function Stat({ label, value, icon: Icon }) {
 function AddAreaSheet({ onClose }) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const add = useAction((body) => api('/areas', { method: 'POST', body }));
+  const add = useAction('/areas', (body) => api('/areas', { method: 'POST', body }));
   const submit = (e) => {
     e.preventDefault();
     add.mutate({ name, description: description || null }, { onSuccess: () => (toast.success('Area added'), onClose()) });
