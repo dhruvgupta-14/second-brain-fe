@@ -2,7 +2,7 @@
 const linked = ['/tasks', '/habits', '/items', '/buylist', '/goals', '/areas', '/dashboard', '/today'];
 const dependencies = {
   '/workout-plans': [],
-  '/workouts': ['/health-overview'],
+  '/workouts': ['/health-overview', '/workout-stats'],
   '/weight': ['/health-overview'],
   '/targets': ['/health-overview'],
   '/water': ['/health-overview'],

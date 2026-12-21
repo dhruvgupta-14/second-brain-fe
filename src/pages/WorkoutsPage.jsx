@@ -1,6 +1,7 @@
 import { Pencil, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useGet } from '@/api/hooks';
+import { WorkoutStats } from '@/components/health/WorkoutStats';
 import { PageHeader } from '@/components/PageHeader';
 import { AddEntry, EntrySheet } from '@/components/editors/EntrySheet';
 import { DayLog, LogSheet, useDayLog } from '@/components/health/DayLog';
@@ -25,7 +26,9 @@ export function WorkoutsPage() {
       onClick={() => onPlans ? edit({}) : log.open({})} />} />
     <Segmented className="mb-4 max-w-md" value={tab} onChange={setTab} size="sm" options={[
       { value: 'log', label: 'History' }, { value: 'plans', label: 'Routines' },
+      { value: 'stats', label: 'Analytics' },
     ]} />
+    {tab === 'stats' && <WorkoutStats log={log} />}
     {tab === 'log' && <DayLog log={log} label="Workout">
       <Card className="p-4">
         <SectionTitle action={<Button variant="soft" size="sm" onClick={() => setTab('plans')}>Use routine</Button>}>
