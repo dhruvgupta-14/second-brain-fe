@@ -60,7 +60,8 @@ export function QuickAddSheet({ onClose }) {
               const Icon = icons[id];
               const starred = favourites.includes(id);
               const { data } = quickDestination(id, location, today, detail);
-              const context = data?.goalId || data?.parentGoalId ? detail.title : data?.lifeAreaId ? detail.name : data?.dueDate ? 'Due today' : null;
+              const context = data?.goalId || data?.parentGoalId ? detail.title : data?.lifeAreaId ? detail.name
+                : data?.dueDate ? data.dueDate === today ? 'Due today' : 'Due ' + data.dueDate : null;
               return (
                 <div key={id} className="flex items-center rounded-2xl border border-line bg-bg hover:border-accent/50">
                   <button type="button" onClick={() => open(id)} className="flex min-w-0 flex-1 items-center gap-2 p-2 pr-0 text-left">

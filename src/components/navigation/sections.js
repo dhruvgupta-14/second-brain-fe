@@ -1,14 +1,8 @@
 import {
-  BookOpen, BookOpenText, Compass, Film, KeyRound, Library, ListChecks,
+  Bell, BookOpen, BookOpenText, CalendarDays, Compass, Film, History, Hourglass, KeyRound, Library, ListChecks, Scale, Timer,
   Moon, Repeat, Settings, ShoppingCart, Sun, Target, Utensils, Wallet,
 } from 'lucide-react';
 
-import { CalendarDays } from 'lucide-react';
-import { History } from 'lucide-react';
-import { Timer } from 'lucide-react';
-import { Bell } from 'lucide-react';
-import { Hourglass } from 'lucide-react';
-import { Scale } from 'lucide-react';
 export const today = { to: '/', label: 'Today', icon: Sun, keywords: 'home dashboard' };
 export const tasks = { to: '/tasks', label: 'Tasks', icon: ListChecks, keywords: 'todo to-do done' };
 export const library = { to: '/library', label: 'Library', icon: Library, keywords: 'links notes files reels instagram saved' };

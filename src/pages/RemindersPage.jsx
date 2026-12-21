@@ -32,7 +32,7 @@ export function RemindersPage() {
     groups[group].push({ ...r, at: at || r.doneAt });
   }
   return <div className="space-y-4">
-    <PageHeader title="Reminders" subtitle="Notification centre" actions={<AddEntry label="New reminder" onClick={() => edit({})} />} />
+    <PageHeader title="Reminders" subtitle="Notification centre" actions={<AddEntry compact label="New reminder" onClick={() => edit({})} />} />
     <PushSettings />
     {isPending ? <Skeleton className="h-48" /> : error ? <ErrorState error={error} onRetry={refetch} /> :
       Object.entries(groups).map(([title, items]) => items.length || title === 'Due' ?

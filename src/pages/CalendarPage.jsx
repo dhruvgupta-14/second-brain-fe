@@ -1,3 +1,4 @@
+import { ListFilter } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useGet } from '@/api/hooks';
@@ -33,6 +34,7 @@ export function CalendarPage() {
   const date = validPeriod(params.get('date'), 'day') ? params.get('date') : today;
   const view = ['week', 'day'].includes(params.get('view')) ? params.get('view') : 'month';
   const [hidden, hide] = useState([]);
+  const [filtering, showFilters] = useState(false);
   const days = calendarDays(date, view);
   const { data = [], isPending, error, refetch } = useGet('/calendar', { from: days[0], to: days.at(-1), zone: zone() });
   const byDate = new Map();
@@ -48,13 +50,18 @@ export function CalendarPage() {
       onChange={(view) => set({ date, view }, { replace: true })} className="mb-3 max-w-sm" />
     <PeriodPicker label="Calendar date" unit={view} value={view === 'month' ? date.slice(0, 7) : date}
       onChange={(next) => pick(view === 'month' ? next === today.slice(0, 7) ? today : next + '-01' : next)} />
-    <div className="mb-3 flex flex-wrap gap-1">
+    <button type="button" className="mb-2 flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-bold text-accent-ink hover:bg-accent-soft sm:hidden"
+      onClick={() => showFilters(!filtering)} aria-expanded={filtering} aria-controls="categories">
+      <ListFilter size={17} />{hidden.length ? (Object.keys(categories).length - hidden.length) + ' categories shown' : 'All categories'}
+    </button>
+    <div id="categories" className={cn('mb-3 flex-wrap gap-1 sm:flex', filtering ? 'flex' : 'hidden')}>
       {Object.entries(categories).map(([key, [label, color]]) => <button key={key} type="button" aria-pressed={!hidden.includes(key)}
         className="flex min-h-9 items-center gap-1.5 rounded-xl border border-line px-2 text-xs font-semibold aria-pressed:bg-card aria-[pressed=false]:opacity-50 aria-[pressed=false]:line-through"
         onClick={() => hide(hidden.includes(key) ? hidden.filter((k) => k !== key) : [...hidden, key])}>
         <span className="size-2 rounded-full" style={{ background: color }} />{label}
       </button>)}
-      {hidden.length > 0 && <button type="button" className="px-2 text-sm font-semibold text-accent-ink" onClick={() => hide([])}>Show all</button>}
+      <button type="button" className="min-h-9 px-2 text-sm font-semibold text-accent-ink"
+        onClick={() => hide(hidden.length ? [] : Object.keys(categories))}>{hidden.length ? 'Show all' : 'Clear all'}</button>
     </div>
     {error ? <ErrorState error={error} onRetry={refetch} /> : isPending ? <Skeleton className="h-64" /> :
       <Card className="p-2 sm:p-5">

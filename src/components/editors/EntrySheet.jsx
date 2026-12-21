@@ -40,12 +40,12 @@ export function useEntryEditor(path) {
   return { entry, open: setEntry, close: () => setEntry(null), params, setParams };
 }
 
-export function AddEntry({ label, onClick }) {
+export function AddEntry({ label, onClick, compact = false }) {
   return (
     <Button onClick={onClick} aria-label={label} className="px-3 sm:px-4">
       <Plus className="h-4 w-4" />
       <span className="hidden sm:inline">{label}</span>
-      <span className="sm:hidden">Add</span>
+      <span className={compact ? 'hidden min-[380px]:max-sm:inline' : 'sm:hidden'}>Add</span>
     </Button>
   );
 }

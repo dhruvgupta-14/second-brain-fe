@@ -1,5 +1,6 @@
 import { CheckCircle2, ListChecks, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useGet } from '@/api/hooks';
 import { useEditors } from '@/components/editors/EditorsProvider';
 import { PageHeader } from '@/components/PageHeader';
@@ -15,7 +16,8 @@ import { QuickTask } from '@/components/QuickTask';
 const PRIORITY_RANK = { HIGH: 0, MEDIUM: 1, LOW: 2 };
 
 export function TasksPage() {
-  const [tab, setTab] = useState('open');
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState(params.get('tab') === 'repeat' ? 'repeat' : 'open');
   const editors = useEditors();
   const today = localDay();
   useEditParam('tasks', editors.task);

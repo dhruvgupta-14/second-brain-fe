@@ -16,7 +16,7 @@ export function CountdownsPage() {
   const rows = data.filter((item) => (item.next < today) === past)
     .sort((a, b) => a.next.localeCompare(b.next) * (past ? -1 : 1));
   return <div>
-    <PageHeader title="Countdowns" actions={<AddEntry label="Add event" onClick={() => editor.open({})} />} />
+    <PageHeader title="Countdowns" actions={<AddEntry compact label="Add event" onClick={() => editor.open({})} />} />
     <Segmented className="mb-4 max-w-sm" value={tab} onChange={setTab}
       options={[{ value: 'upcoming', label: 'Upcoming' }, { value: 'past', label: 'Past' }]} />
     {isPending ? <Skeleton className="h-48" /> : error ? <ErrorState error={error} onRetry={refetch} /> : !rows.length ?
