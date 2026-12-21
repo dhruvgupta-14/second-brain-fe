@@ -13,6 +13,7 @@ export const categories = {
   water: ['Water', '#168cc0'],
   weight: ['Weight', '#218169'],
   workouts: ['Workouts', '#c25743'],
+  mood: ['Mood', '#b64a79'],
   journal: ['Journal', '#b64f92'],
 };
 
