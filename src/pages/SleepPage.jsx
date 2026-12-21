@@ -1,16 +1,15 @@
 import { Moon, Pencil, Sun } from 'lucide-react';
-import { useState } from 'react';
+import { SleepSheet } from '@/components/editors/SleepSheet';
 import { useGet } from '@/api/hooks';
-import { AddEntry, EntrySheet, useEntryEditor } from '@/components/editors/EntrySheet';
+import { AddEntry, useEntryEditor } from '@/components/editors/EntrySheet';
 import { PeriodPicker } from '@/components/ui/PeriodPicker';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Card, Empty, ErrorState, Skeleton } from '@/components/ui/bits';
-import { DateField, Field, FieldRow, FormError, Input } from '@/components/ui/Field';
 import { WeekChart } from '@/components/ui/Charts';
 import { fmtDay, localDay, toDay } from '@/lib/dates';
 import { validPeriod, weekDays } from '@/lib/periods';
-import { clockTime, duration, sleepInterval } from '@/lib/sleep';
+import { duration } from '@/lib/sleep';
 
 const time = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 
@@ -81,34 +80,5 @@ export function SleepPage() {
       )}
       {editor.entry && <SleepSheet item={editor.entry} day={day} onClose={editor.close} onSaved={(item) => select(item.sleepDate)} />}
     </div>
-  );
-}
-
-function SleepSheet({ item, day, onClose, onSaved }) {
-  const [date, setDate] = useState(item.sleepDate ?? day);
-  const [from, setFrom] = useState(item.startAt ? clockTime(new Date(item.startAt)) : '');
-  const [to, setTo] = useState(item.endAt ? clockTime(new Date(item.endAt)) : '');
-  const [label, setLabel] = useState(item.label ?? '');
-  const { startAt, endAt, startDay, minutes, error } = sleepInterval(date, from, to);
-
-  return (
-    <EntrySheet title={item.id ? 'Edit sleep' : 'Log sleep'} path="/sleep" id={item.id} onClose={onClose}
-      body={{ startAt, endAt, label }} disabled={!minutes} onSaved={onSaved}>
-      <DateField label="Date you woke up" id="sleep-date" required value={date} onChange={setDate} />
-      <FieldRow>
-        <DateField label="Fell asleep" id="sleep-start" type="time" required value={from} onChange={setFrom} />
-        <DateField label="Woke up" id="sleep-end" type="time" required value={to} onChange={setTo} />
-      </FieldRow>
-      <div aria-live="polite">
-        {error ? <FormError>{error}</FormError> : minutes ? (
-          <p className="rounded-xl bg-accent-soft px-4 py-3 text-sm text-accent-ink">
-            <b>{duration(minutes)}</b> · {startDay === date ? fmtDay(date) : `${fmtDay(startDay, 'month')} overnight to ${fmtDay(date, 'month')}`}
-          </p>
-        ) : <p className="text-sm text-muted">If the start time is later on the clock, sleep starts the previous evening.</p>}
-      </div>
-      <Field label="Label (optional)" htmlFor="sleep-label">
-        <Input id="sleep-label" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={120} placeholder="e.g. Afternoon nap" />
-      </Field>
-    </EntrySheet>
   );
 }
