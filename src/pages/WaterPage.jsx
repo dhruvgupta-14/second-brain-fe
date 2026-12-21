@@ -32,7 +32,7 @@ export function WaterPage() {
           <Ring size={80} stroke={8} value={target ? ml / target * 100 : 0}>
             <Droplets className="size-8 text-accent" />
           </Ring>
-          <div className="flex-1" aria-live="polite">
+          <div className="min-w-36 flex-1" aria-live="polite">
             <h2 className="text-3xl font-semibold">{ml.toLocaleString()} ml</h2>
             <p className="text-sm text-muted">{!target ? 'No daily target' : ml >= target ? 'Target reached · ' + target + ' ml' : (target - ml) + ' ml left of ' + target + ' ml'}</p>
           </div>

@@ -154,7 +154,7 @@ export function TodayPage() {
         actions={<IconButton label="Customise Today" variant="secondary" icon={SlidersHorizontal} onClick={() => customise(true)} />} />
       <div className="grid min-w-0 items-start gap-4 lg:grid-cols-2">
         {visible.map(({ id }) => (
-          <div key={id} className={id === 'intention' || id === 'prompt' ? 'min-w-0 lg:col-span-2' : 'min-w-0'}>
+          <div key={id} className={['health', 'intention', 'prompt'].includes(id) ? 'min-w-0 lg:col-span-2' : 'min-w-0'}>
             {content[id]}
           </div>
         ))}

@@ -32,7 +32,7 @@ export function WorkoutsPage() {
     {tab === 'log' && <DayLog log={log} label="Workout">
       <Card className="p-4">
         <SectionTitle action={<Button variant="soft" size="sm" onClick={() => setTab('plans')}>Use routine</Button>}>
-          {log.entries.length} sessions · {minutes} min
+          {log.entries.length} {log.entries.length === 1 ? 'session' : 'sessions'} · {minutes} min
         </SectionTitle>
         {!log.entries.length && <p className="text-sm text-muted">Log a workout or start from a saved routine.</p>}
         {log.entries.map((r) => <div key={r.id} className="space-y-2 border-t border-line py-3">

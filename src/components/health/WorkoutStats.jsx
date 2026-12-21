@@ -18,7 +18,7 @@ export function WorkoutStats({ log }) {
       <div className="space-y-4">
         <Card className="p-4">
           <SectionTitle>{fmtDay(week.start, 'month')} – {fmtDay(through)}</SectionTitle>
-          <p className="text-sm text-muted">{week.sessions} workouts · {duration(week.minutes)}</p>
+          <p className="text-sm text-muted">{week.sessions} {week.sessions === 1 ? 'workout' : 'workouts'} · {duration(week.minutes)}</p>
           <StatGrid>
             <Stat label="Sets" value={week.sets} />
             <Stat label="Reps" value={week.reps} />

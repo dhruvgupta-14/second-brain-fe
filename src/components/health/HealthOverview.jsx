@@ -21,9 +21,10 @@ export function HealthOverview({ today }) {
   ];
   return <Card className="p-4">
     <SectionTitle>Today’s health</SectionTitle>
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
       {items.map(([path, Icon, name, value, detail]) =>
-        <Link key={path} to={'/' + path + '?date=' + today} className="min-w-0 rounded-2xl bg-accent-soft p-3 text-accent-ink">
+        <Link key={path} to={'/' + path + '?date=' + today}
+          className="min-w-0 rounded-2xl bg-accent-soft px-2.5 py-3 text-accent-ink last:col-span-2 xl:last:col-span-1">
           <span className="flex flex-wrap items-center gap-1 text-xs"><Icon size={15} />{name}</span>
           <strong className="mt-1 block text-sm tabular-nums">{value || '—'}</strong>
           {detail && <span className="block text-xs">{detail}</span>}

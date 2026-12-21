@@ -42,7 +42,7 @@ export function MedicinesPage() {
               {record ? <><strong className="capitalize">{record.status}</strong>
                 <Button variant="ghost" disabled={log.isPending} onClick={() => log.mutate({ id: r.id, date, status: 'clear' })}>Undo</Button></> :
                 ['taken', 'skipped'].map((status) => <Button key={status} className="capitalize" variant={status === 'taken' ? 'soft' : 'secondary'}
-                  disabled={log.isPending} onClick={() => log.mutate({ id: r.id, date, status })}>{status}</Button>)}
+                  disabled={log.isPending} onClick={() => log.mutate({ id: r.id, date, status })}>{status === 'taken' ? 'Taken' : 'Skipped'}</Button>)}
             </div>}
           </div>;
         })}
