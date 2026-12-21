@@ -13,6 +13,7 @@ test('keeps mobile tabs stable and every section discoverable once', () => {
     '/library', '/settings', '/sleep', '/tasks', '/terms', '/vault', '/watchlist',
     '/calendar',
     '/timeline',
+    '/focus',
   ].sort());
   assert.equal(passwords.reloadDocument, true);
 });

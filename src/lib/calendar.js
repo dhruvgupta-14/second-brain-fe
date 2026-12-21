@@ -6,6 +6,7 @@ export const categories = {
   food: ['Food', '#bc790c'], sleep: ['Sleep', '#8874cc'], expense: ['Expenses', '#b25334'], watch: ['Watched', '#007d95'],
   saved: ['Library', '#017981'],
   term: ['Terms', '#9b691d'], buy: ['Purchases', '#a94161'],
+  focus: ['Focus', '#7760cd'],
   journal: ['Journal', '#b64f92'],
 };
 
