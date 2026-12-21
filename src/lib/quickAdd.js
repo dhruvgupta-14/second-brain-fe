@@ -13,10 +13,14 @@ export const actions = [
   { id: 'sleep', label: 'Sleep', hint: 'Night or nap', keywords: 'rest' },
   { id: 'watchlist', label: 'Watchlist', hint: 'Movie, series or show', keywords: 'standup film watched' },
   { id: 'expense', label: 'Expense', hint: 'Amount and purpose', keywords: 'money spending cost payment budget' },
+  { id: 'decision', label: 'Decision', hint: 'Record a choice', keywords: 'alternatives outcome reasoning' },
+  { id: 'countdown', label: 'Countdown', hint: 'An important date', keywords: 'event birthday trip exam' },
+  { id: 'reminder', label: 'Reminder', hint: 'Schedule an alert', keywords: 'notification snooze' },
   { id: 'food', label: 'Food', hint: 'Meal or snack', keywords: 'breakfast lunch dinner calories' },
 ];
 
 const suggestions = {
+  decisions: ['decision'], countdowns: ['countdown'], reminders: ['reminder'], calendar: ['task', 'countdown', 'reminder'],
   library: ['link', 'note', 'file'], tasks: ['task'], goals: ['goal', 'task', 'habit'],
   areas: ['goal', 'task', 'habit'], habits: ['habit'], journal: ['journal'], buylist: ['buy'],
   terms: ['term'], sleep: ['sleep'], watchlist: ['watchlist'], expenses: ['expense'], food: ['food'],
@@ -47,6 +51,7 @@ export function actionGroups(pathname, favourites, search) {
 
 // Only carry context from the open section. Never propagate an edit ID or share payload.
 export function quickDestination(id, { pathname, search }, today, detail) {
+  if (['decision', 'countdown', 'reminder'].includes(id)) return { to: '/' + id + 's?add=1' };
   const path = { term: '/terms', expense: '/expenses', sleep: '/sleep', food: '/food', watchlist: '/watchlist' }[id];
   if (id === 'journal') return { to: '/journal/new' };
   if (path) {
@@ -65,6 +70,10 @@ export function quickDestination(id, { pathname, search }, today, detail) {
   const library = ['link', 'note', 'file'].includes(id);
   const data = library ? { tab: id } : {};
   if (id === 'task' && ['/', '/tasks'].includes(pathname)) data.dueDate = today;
+  if (id === 'task' && pathname === '/calendar') {
+    const selected = new URLSearchParams(search).get('date');
+    data.dueDate = validPeriod(selected, 'day') ? selected : today;
+  }
   if (detail?.id && !detail.isArchived && id !== 'buy') {
     if (pathname === `/areas/${detail.id}`) data.lifeAreaId = detail.id;
     if (pathname === `/goals/${detail.id}`) {

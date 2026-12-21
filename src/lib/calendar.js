@@ -9,6 +9,7 @@ export const categories = {
   focus: ['Focus', '#7760cd'],
   reminder: ['Reminders', '#bb572c'],
   countdown: ['Countdowns', '#bf633f'],
+  decision: ['Decisions', '#146b7e'],
   journal: ['Journal', '#b64f92'],
 };
 

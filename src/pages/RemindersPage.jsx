@@ -4,7 +4,7 @@ import { api, errorText } from '@/api/client';
 import { useAction, useGet } from '@/api/hooks';
 import { PushSettings } from '@/components/PushSettings';
 import { PageHeader } from '@/components/PageHeader';
-import { AddEntry, EntrySheet } from '@/components/editors/EntrySheet';
+import { AddEntry, EntrySheet, useEntryEditor } from '@/components/editors/EntrySheet';
 import { Button } from '@/components/ui/Button';
 import { Card, SectionTitle, Skeleton, ErrorState } from '@/components/ui/bits';
 import { DateField, FieldRow, Input, Field, Select } from '@/components/ui/Field';
@@ -13,7 +13,7 @@ import { toDay } from '@/lib/dates';
 import { clockTime } from '@/lib/sleep';
 
 export function RemindersPage() {
-  const [editing, edit] = useState(null);
+  const { entry: editing, open: edit } = useEntryEditor('/reminders');
   const { data = [], isPending, error, refetch } = useGet('/reminders');
   const respond = useAction('/reminders', ({ id, pendingAt, action }) =>
     api('/reminders/' + id + '/respond', { method: 'POST', body: { pendingAt, action } }));

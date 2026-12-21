@@ -1,4 +1,5 @@
 import { BookOpen, BookOpenText, CircleDot, Compass, Film, Library, ListChecks, Moon, Repeat, Search, ShoppingCart, Target, Utensils, Wallet } from 'lucide-react';
+import { Bell, Hourglass, Scale } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGet } from '@/api/hooks';
@@ -7,6 +8,9 @@ import { Spinner } from './ui/bits';
 import { Sheet } from './ui/Sheet';
 
 const KIND = {
+  decision: { label: 'Decision', icon: Scale },
+  countdown: { label: 'Countdown', icon: Hourglass },
+  reminder: { label: 'Reminder', icon: Bell },
   area: { label: 'Area', icon: Compass },
   goal: { label: 'Goal', icon: Target },
   task: { label: 'Task', icon: ListChecks },

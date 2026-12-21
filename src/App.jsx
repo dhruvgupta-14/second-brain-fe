@@ -41,6 +41,7 @@ const TimelinePage = lazyPage(() => import('./pages/TimelinePage'), 'TimelinePag
 const FocusPage = lazyPage(() => import('./pages/FocusPage'), 'FocusPage');
 const RemindersPage = lazyPage(() => import('./pages/RemindersPage'), 'RemindersPage');
 const CountdownsPage = lazyPage(() => import('./pages/CountdownsPage'), 'CountdownsPage');
+const DecisionsPage = lazyPage(() => import('./pages/DecisionsPage'), 'DecisionsPage');
 const TodayPage = lazyPage(() => import('./pages/TodayPage'), 'TodayPage');
 const WatchlistPage = lazyPage(() => import('./pages/WatchlistPage'), 'WatchlistPage');
 const VaultPage = lazyPage(() => import('./vault/VaultPage'), 'VaultPage');
@@ -120,6 +121,7 @@ const router = createBrowserRouter([
           { path: 'focus', element: <FocusPage /> },
           { path: 'reminders', element: <RemindersPage /> },
           { path: 'countdowns', element: <CountdownsPage /> },
+          { path: 'decisions', element: <DecisionsPage /> },
           { path: 'tasks', element: <TasksPage /> },
           { path: 'habits', element: <HabitsPage /> },
           { path: 'goals', element: <GoalsPage /> },
