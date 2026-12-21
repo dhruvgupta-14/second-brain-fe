@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { api, errorText } from '@/api/client';
 import { useAction, useGet } from '@/api/hooks';
+import { PushSettings } from '@/components/PushSettings';
 import { PageHeader } from '@/components/PageHeader';
 import { AddEntry, EntrySheet } from '@/components/editors/EntrySheet';
 import { Button } from '@/components/ui/Button';
@@ -32,6 +33,7 @@ export function RemindersPage() {
   }
   return <div className="space-y-4">
     <PageHeader title="Reminders" subtitle="Notification centre" actions={<AddEntry label="New reminder" onClick={() => edit({})} />} />
+    <PushSettings />
     {isPending ? <Skeleton className="h-48" /> : error ? <ErrorState error={error} onRetry={refetch} /> :
       Object.entries(groups).map(([title, items]) => items.length || title === 'Due' ?
         <Card key={title} className="p-4">

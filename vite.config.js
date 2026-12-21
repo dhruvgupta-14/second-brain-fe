@@ -41,6 +41,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        importScripts: ['/notifications.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         navigateFallback: '/index.html',
         // Never serve API calls (private data) from the service worker.
