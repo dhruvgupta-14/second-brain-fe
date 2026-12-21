@@ -9,6 +9,7 @@ import { useEditors } from '@/components/editors/EditorsProvider';
 import { ItemRow } from '@/components/library/ItemCard';
 import { PageHeader } from '@/components/PageHeader';
 import { HabitRow, TaskRow } from '@/components/rows';
+import { HealthOverview } from '@/components/health/HealthOverview';
 import { QuickLog, WidgetEditor } from '@/components/TodayWidgets';
 import { readLayout } from '@/lib/widgets';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -57,6 +58,7 @@ export function TodayPage() {
         </div>
       </Card>
     ),
+    health: <HealthOverview today={today} />,
     log: (
       <QuickLog today={today} />
     ),

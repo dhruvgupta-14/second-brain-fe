@@ -7,7 +7,8 @@ import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Card, Empty, ErrorState, Skeleton } from '@/components/ui/bits';
 import { WeekChart } from '@/components/ui/Charts';
-import { fmtDay, localDay, toDay } from '@/lib/dates';
+import { addDays, fmtDay, localDay, toDay } from '@/lib/dates';
+import { sleepStats } from '@/lib/sleepStats';
 import { validPeriod, weekDays } from '@/lib/periods';
 import { duration } from '@/lib/sleep';
 
@@ -20,7 +21,11 @@ export function SleepPage() {
   const day = validPeriod(date, 'day') ? date : today;
   const select = (date) => editor.setParams({ date }, { replace: true });
   const week = weekDays(day);
-  const { data = [], isPending, error, refetch } = useGet('/sleep', { from: week[0], to: week.at(-1) });
+  const previous = week.map((d) => addDays(d, -7));
+  const { data = [], isPending, error, refetch } = useGet('/sleep', { from: previous[0], to: week.at(-1) });
+  const days = week.filter((d) => d <= today);
+  const stats = sleepStats(data, days);
+  const before = sleepStats(data, previous.slice(0, days.length));
   const totals = new Map();
   for (const session of data) {
     totals.set(session.sleepDate, (totals.get(session.sleepDate) ?? 0) + session.durationMinutes);
@@ -59,12 +64,13 @@ export function SleepPage() {
             <Card className="divide-y divide-line/70 px-4">
               {sessions.map((item) => {
                 const overnight = toDay(new Date(item.startAt)) !== item.sleepDate;
-                const Icon = overnight ? Moon : Sun;
+                const nap = item.kind === 'nap' || stats.naps.includes(item);
+                const Icon = nap ? Sun : Moon;
                 return (
                   <button key={item.id} type="button" className="flex w-full items-center gap-3 py-4 text-left hover:text-accent" onClick={() => editor.open(item)}>
                     <Icon className="h-5 w-5 shrink-0 text-muted" />
                     <span className="min-w-0 flex-1">
-                      <span className="block font-bold">{item.label || (overnight ? 'Overnight sleep' : 'Sleep')}</span>
+                      <span className="block font-bold">{item.label || (nap ? 'Nap' : 'Main sleep')}</span>
                       <span className="block text-[13px] text-muted">
                         {overnight && `${fmtDay(toDay(new Date(item.startAt)), 'month')} · `}{time(item.startAt)} – {time(item.endAt)}
                       </span>
@@ -76,9 +82,43 @@ export function SleepPage() {
               })}
             </Card>
           )}
+          {!!days.length && <SleepTrends stats={stats} before={before} days={days} />}
         </>
       )}
       {editor.entry && <SleepSheet item={editor.entry} day={day} onClose={editor.close} onSaved={(item) => select(item.sleepDate)} />}
     </div>
   );
+}
+
+function bedtime(value) {
+  return value === null ? '—' : [Math.floor(value / 60), value % 60].map((n) => String(n).padStart(2, '0')).join(':');
+}
+
+function SleepTrends({ stats, before, days }) {
+  const span = fmtDay(days[0]) + ' – ' + fmtDay(days.at(-1));
+  const rows = [
+    ['Days logged', (s) => s.days],
+    ['Daily average', (s) => s.average === null ? '—' : duration(s.average)],
+    ['Mean bedtime', (s) => bedtime(s.center)],
+    ['Variation', (s) => s.variation === null ? '—' : duration(s.variation)],
+    ['Naps', (s) => s.naps.length ? s.naps.length + ' · ' + duration(s.napMinutes) : '—'],
+  ];
+  return <Card className="mt-4 p-4">
+    <h2 className="text-lg font-semibold">Sleep trends</h2>
+    <p className="text-sm text-muted">{span} and the same days a week earlier</p>
+    <table className="my-3 w-full text-right text-sm tabular-nums">
+      <thead><tr><th /><th scope="col">Selected</th><th scope="col">Earlier</th></tr></thead>
+      <tbody>{rows.map(([label, value]) => <tr className="border-t border-line" key={label}>
+        <th scope="row" className="py-2 text-left font-normal text-muted">{label}</th>
+        <td className="font-semibold">{value(stats)}</td><td>{value(before)}</td>
+      </tr>)}</tbody>
+    </table>
+    {!!stats.nights.length && <div className="mb-3 flex flex-wrap gap-2">{stats.nights.map(({ date, bedtime: at }) =>
+      <div key={date} className="rounded-xl bg-accent-soft px-3 py-2 text-center text-xs text-accent-ink">
+        {fmtDay(date, 'weekday')}<strong className="block text-sm">{bedtime(at)}</strong>
+      </div>)}</div>}
+    <p className="text-xs leading-relaxed text-muted">Averages use logged days. Bedtimes are grouped by wake date.
+      Variation is the average distance from your mean bedtime across at least two nights.
+      Automatic mode uses the longest sleep as main unless you choose one.</p>
+  </Card>;
 }

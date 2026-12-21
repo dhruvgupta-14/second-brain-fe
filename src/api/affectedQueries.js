@@ -21,7 +21,7 @@ const dependencies = {
   '/items': ['/areas', '/goals', '/today', '/dashboard'],
   '/journal': ['/today', '/dashboard'],
   '/food': ['/today/summary'],
-  '/sleep': ['/today/summary'],
+  '/sleep': ['/today/summary', '/health-overview'],
   '/expenses': ['/today/summary'],
   '/budgets': ['/expenses'],
   '/watchlist': [],

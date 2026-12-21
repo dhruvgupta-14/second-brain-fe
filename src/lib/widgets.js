@@ -1,5 +1,5 @@
 export const widgets = {
-  progress: 'Daily progress', log: 'Quick log', intention: 'Intention', habits: 'Habits',
+  progress: 'Daily progress', log: 'Quick log', health: 'Today’s health', intention: 'Intention', habits: 'Habits',
   tasks: 'Tasks', library: 'Library inbox', goals: 'Goals', prompt: 'Journal prompt',
 };
 
