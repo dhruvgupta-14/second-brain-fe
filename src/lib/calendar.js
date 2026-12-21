@@ -8,6 +8,7 @@ export const categories = {
   term: ['Terms', '#9b691d'], buy: ['Purchases', '#a94161'],
   focus: ['Focus', '#7760cd'],
   reminder: ['Reminders', '#bb572c'],
+  countdown: ['Countdowns', '#bf633f'],
   journal: ['Journal', '#b64f92'],
 };
 

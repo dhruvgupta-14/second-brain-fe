@@ -7,6 +7,7 @@ import { CalendarDays } from 'lucide-react';
 import { History } from 'lucide-react';
 import { Timer } from 'lucide-react';
 import { Bell } from 'lucide-react';
+import { Hourglass } from 'lucide-react';
 export const today = { to: '/', label: 'Today', icon: Sun, keywords: 'home dashboard' };
 export const tasks = { to: '/tasks', label: 'Tasks', icon: ListChecks, keywords: 'todo to-do done' };
 export const library = { to: '/library', label: 'Library', icon: Library, keywords: 'links notes files reels instagram saved' };
@@ -21,6 +22,7 @@ export const groups = [
       { to: '/timeline', label: 'Timeline', icon: History, keywords: 'activity day' },
       { to: '/focus', label: 'Focus', icon: Timer, keywords: 'pomodoro work break' },
       { to: '/reminders', label: 'Reminders', icon: Bell, keywords: 'notifications snooze alarm' },
+      { to: '/countdowns', label: 'Countdowns', icon: Hourglass, keywords: 'events exams birthdays anniversaries trips' },
     ],
   },
   {

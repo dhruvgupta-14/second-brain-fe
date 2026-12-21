@@ -15,6 +15,7 @@ test('keeps mobile tabs stable and every section discoverable once', () => {
     '/timeline',
     '/focus',
     '/reminders',
+    '/countdowns',
   ].sort());
   assert.equal(passwords.reloadDocument, true);
 });
