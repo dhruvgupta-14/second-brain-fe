@@ -9,6 +9,7 @@ import { Card, Empty, ErrorState, Skeleton } from '@/components/ui/bits';
 import { Segmented } from '@/components/ui/Field';
 import { addDays, fmtDay, localDay, toDay } from '@/lib/dates';
 import { useEditParam } from '@/lib/useEditParam';
+import { Routines } from '@/components/Routines';
 import { QuickTask } from '@/components/QuickTask';
 
 const PRIORITY_RANK = { HIGH: 0, MEDIUM: 1, LOW: 2 };
@@ -36,9 +37,10 @@ export function TasksPage() {
         options={[
           { value: 'open', label: 'To do', icon: ListChecks },
           { value: 'done', label: 'Done', icon: CheckCircle2 },
+          { value: 'repeat', label: 'Repeat' },
         ]}
       />
-      {tab === 'open' ? <OpenTasks today={today} /> : <DoneTasks />}
+      {tab === 'open' ? <OpenTasks today={today} /> : tab === 'repeat' ? <Routines /> : <DoneTasks />}
     </div>
   );
 }

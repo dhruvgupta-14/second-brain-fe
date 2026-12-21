@@ -6,9 +6,11 @@ import { QuickAddSheet } from './QuickAddSheet';
 import { MoreSheet, Sidebar } from './navigation/Navigation';
 import { library, primaryTabs, tasks, today } from './navigation/sections';
 import { useSectionNav } from './navigation/useSectionNav';
+import { useRoutineSync } from './useRoutineSync';
 import { SearchPalette } from './SearchPalette';
 
 export function AppShell() {
+  useRoutineSync();
   const [searchOpen, setSearchOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
