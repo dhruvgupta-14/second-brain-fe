@@ -1,66 +1,12 @@
-import {
-  BookOpenText, Film, Link2, ListChecks, Menu, Moon, NotebookPen, Plus, Repeat,
-  ShoppingCart, StickyNote, Target, Upload, Utensils, Wallet,
-} from 'lucide-react';
+import { Menu, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/cn';
-import { useEditors } from './editors/EditorsProvider';
+import { QuickAddSheet } from './QuickAddSheet';
 import { MoreSheet, Sidebar } from './navigation/Navigation';
 import { library, primaryTabs, tasks, today } from './navigation/sections';
 import { useSectionNav } from './navigation/useSectionNav';
 import { SearchPalette } from './SearchPalette';
-import { Sheet } from './ui/Sheet';
-
-/** Things the + button can make. */
-function useQuickActions() {
-  const editors = useEditors();
-  const navigate = useNavigate();
-  return [
-    { label: 'Link', hint: 'YouTube, X, Reddit…', icon: Link2, color: '#5b4ae6', run: () => editors.add({ tab: 'link' }) },
-    { label: 'Note', hint: 'A thought or idea', icon: StickyNote, color: '#c68a06', run: () => editors.add({ tab: 'note' }) },
-    { label: 'File', hint: 'Image, PDF, doc', icon: Upload, color: '#0f9488', run: () => editors.add({ tab: 'file' }) },
-    { label: 'Task', hint: 'Something to do', icon: ListChecks, color: '#23885a', run: () => editors.task() },
-    { label: 'Habit', hint: 'Something to repeat', icon: Repeat, color: '#e5322d', run: () => editors.habit() },
-    { label: 'Goal', hint: 'Something to reach', icon: Target, color: '#2f6fd6', run: () => editors.goal() },
-    { label: 'Buy', hint: 'Product, service, trip', icon: ShoppingCart, color: '#0e7490', run: () => editors.buy() },
-    { label: 'Journal', hint: 'Write about today', icon: NotebookPen, color: '#d6249f', run: () => navigate('/journal/new') },
-    { label: 'Term', hint: 'Word or idea', icon: BookOpenText, color: '#0f9488', run: () => navigate('/terms?add=1') },
-    { label: 'Sleep', hint: 'Night or nap', icon: Moon, color: '#5b4ae6', run: () => navigate('/sleep?add=1') },
-    { label: 'Watchlist', hint: 'Movie, series…', icon: Film, color: '#d6249f', run: () => navigate('/watchlist?add=1') },
-    { label: 'Expense', hint: 'Amount and purpose', icon: Wallet, color: '#23885a', run: () => navigate('/expenses?add=1') },
-    { label: 'Food', hint: 'Meal or snack', icon: Utensils, color: '#c68a06', run: () => navigate('/food?add=1') },
-  ];
-}
-
-function QuickAddSheet({ open, onClose }) {
-  const actions = useQuickActions();
-  return (
-    <Sheet open={open} onClose={onClose} title="Add something" size="sm" autoFocus={false}>
-      <div className="grid grid-cols-2 gap-2 pt-1 pb-2">
-        {actions.map((a) => (
-          <button
-            key={a.label}
-            type="button"
-            onClick={() => {
-              onClose();
-              a.run();
-            }}
-            className="flex items-center gap-3 rounded-2xl border border-line/70 bg-bg p-3 text-left transition hover:border-accent/40 hover:bg-sunken active:scale-[0.98]"
-          >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ background: `${a.color}1f`, color: a.color }}>
-              <a.icon className="h-5 w-5" />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[15px] font-bold">{a.label}</span>
-              <span className="block truncate text-[12px] text-muted">{a.hint}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-    </Sheet>
-  );
-}
 
 export function AppShell() {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -80,6 +26,7 @@ export function AppShell() {
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setAddOpen(false);
         openSearch();
       } else if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && document.body.style.overflow !== 'hidden') {
         if (e.key === '/') (e.preventDefault(), setSearchOpen(true));
@@ -99,7 +46,7 @@ export function AppShell() {
   const moreActive = !primaryTabs.some((item) => item.to === location.pathname);
 
   return (
-    <div className="min-h-dvh md:flex" inert={moreOpen}>
+    <div className="min-h-dvh md:flex" inert={moreOpen || addOpen}>
       <Sidebar nav={nav} onSearch={openSearch} onAdd={() => setAddOpen(true)} />
 
       {/* ── page ── */}
@@ -138,7 +85,7 @@ export function AppShell() {
       </nav>
 
       <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
-      <QuickAddSheet open={addOpen} onClose={() => setAddOpen(false)} />
+      {addOpen && <QuickAddSheet onClose={() => setAddOpen(false)} />}
       {moreOpen && <MoreSheet nav={nav} onClose={() => setMoreOpen(false)} onSearch={openSearch} />}
     </div>
   );

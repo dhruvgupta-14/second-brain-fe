@@ -96,7 +96,7 @@ export function WatchlistPage() {
           ))}
         </div>
       )}
-      {editor.entry && <WatchSheet item={editor.entry} onClose={editor.close} onSaved={(item) => setStatus(item.status)} />}
+      {editor.entry && <WatchSheet item={{ status, type: type || 'MOVIE', ...editor.entry }} onClose={editor.close} onSaved={(item) => setStatus(item.status)} />}
     </div>
   );
 }

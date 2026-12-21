@@ -1,0 +1,76 @@
+import { validPeriod } from './periods.js';
+
+export const actions = [
+  { id: 'task', label: 'Task', hint: 'Something to do', keywords: 'todo deadline' },
+  { id: 'link', label: 'Link', hint: 'Save a URL or reel', keywords: 'instagram youtube article website video library' },
+  { id: 'note', label: 'Note', hint: 'A thought or idea', keywords: 'library text' },
+  { id: 'file', label: 'File', hint: 'Image, PDF or document', keywords: 'library upload photo' },
+  { id: 'habit', label: 'Habit', hint: 'A regular routine', keywords: 'repeat' },
+  { id: 'goal', label: 'Goal', hint: 'Something to reach', keywords: 'target' },
+  { id: 'buy', label: 'Buy', hint: 'Add to buylist', keywords: 'shopping wishlist product' },
+  { id: 'journal', label: 'Journal', hint: 'Write about today', keywords: 'diary reflection' },
+  { id: 'term', label: 'Term', hint: 'A word or definition', keywords: 'vocabulary learn' },
+  { id: 'sleep', label: 'Sleep', hint: 'Night or nap', keywords: 'rest' },
+  { id: 'watchlist', label: 'Watchlist', hint: 'Movie, series or show', keywords: 'standup film watched' },
+  { id: 'expense', label: 'Expense', hint: 'Amount and purpose', keywords: 'money spending cost payment budget' },
+  { id: 'food', label: 'Food', hint: 'Meal or snack', keywords: 'breakfast lunch dinner calories' },
+];
+
+const suggestions = {
+  library: ['link', 'note', 'file'], tasks: ['task'], goals: ['goal', 'task', 'habit'],
+  areas: ['goal', 'task', 'habit'], habits: ['habit'], journal: ['journal'], buylist: ['buy'],
+  terms: ['term'], sleep: ['sleep'], watchlist: ['watchlist'], expenses: ['expense'], food: ['food'],
+};
+
+export function readFavourites(saved) {
+  return [...new Set(saved.split(','))].filter((id) => actions.some((action) => action.id === id));
+}
+
+export function actionGroups(pathname, favourites, search) {
+  const words = search.trim().toLowerCase().split(/\s+/);
+  const matches = actions.filter(({ label, hint, keywords }) =>
+    words.every((word) => `${label} ${hint} ${keywords}`.toLowerCase().includes(word)));
+  const section = pathname.split('/')[1];
+  const suggested = suggestions[section];
+  const remaining = new Map(matches.map((action) => [action.id, action]));
+  const take = (ids) => ids.map((id) => {
+    const action = remaining.get(id);
+    remaining.delete(id);
+    return action;
+  }).filter(Boolean);
+  return [
+    ['Favourites', take(favourites)],
+    ['In this section', take(Array.isArray(suggested) ? suggested : [])],
+    ['All actions', [...remaining.values()]],
+  ].filter(([, items]) => items.length);
+}
+
+// Only carry context from the open section. Never propagate an edit ID or share payload.
+export function quickDestination(id, { pathname, search }, today, detail) {
+  const path = { term: '/terms', expense: '/expenses', sleep: '/sleep', food: '/food', watchlist: '/watchlist' }[id];
+  if (id === 'journal') return { to: '/journal/new' };
+  if (path) {
+    const params = new URLSearchParams({ add: '1' });
+    if (pathname === path) {
+      const source = new URLSearchParams(search);
+      const day = source.get('date');
+      const month = source.get('month');
+      if (id === 'expense' && validPeriod(month, 'month', today.slice(0, 7))) params.set('month', month);
+      if (['food', 'sleep'].includes(id) && validPeriod(day, 'day', id === 'food' ? today : undefined)) params.set('date', day);
+      if (id === 'watchlist' && source.get('status') === 'WATCHED') params.set('status', 'WATCHED');
+    }
+    return { to: `${path}?${params}` };
+  }
+
+  const library = ['link', 'note', 'file'].includes(id);
+  const data = library ? { tab: id } : {};
+  if (id === 'task' && ['/', '/tasks'].includes(pathname)) data.dueDate = today;
+  if (detail?.id && !detail.isArchived && id !== 'buy') {
+    if (pathname === `/areas/${detail.id}`) data.lifeAreaId = detail.id;
+    if (pathname === `/goals/${detail.id}`) {
+      data[id === 'goal' ? 'parentGoalId' : 'goalId'] = detail.id;
+      if (detail.lifeAreaId) data.lifeAreaId = detail.lifeAreaId;
+    }
+  }
+  return { editor: library ? 'add' : id, data };
+}
