@@ -14,6 +14,7 @@ export const categories = {
   weight: ['Weight', '#218169'],
   workouts: ['Workouts', '#c25743'],
   mood: ['Mood', '#b64a79'],
+  medicines: ['Medicines', '#148a79'],
   journal: ['Journal', '#b64f92'],
 };
 
