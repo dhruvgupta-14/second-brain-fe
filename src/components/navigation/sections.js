@@ -3,6 +3,7 @@ import {
   Moon, Repeat, Settings, ShoppingCart, Sun, Target, Utensils, Wallet,
 } from 'lucide-react';
 
+import { CalendarDays } from 'lucide-react';
 export const today = { to: '/', label: 'Today', icon: Sun, keywords: 'home dashboard' };
 export const tasks = { to: '/tasks', label: 'Tasks', icon: ListChecks, keywords: 'todo to-do done' };
 export const library = { to: '/library', label: 'Library', icon: Library, keywords: 'links notes files reels instagram saved' };
@@ -12,7 +13,9 @@ export const settings = { to: '/settings', label: 'Settings', icon: Settings, ke
 export const groups = [
   {
     name: 'Productivity', color: 'text-accent-ink',
-    items: [tasks, { to: '/habits', label: 'Habits', icon: Repeat, keywords: 'routines' }, { to: '/goals', label: 'Goals', icon: Target }],
+    items: [tasks, { to: '/habits', label: 'Habits', icon: Repeat, keywords: 'routines' }, { to: '/goals', label: 'Goals', icon: Target },
+      { to: '/calendar', label: 'Calendar', icon: CalendarDays, keywords: 'schedule events deadlines' },
+    ],
   },
   {
     name: 'Health', color: 'text-good',

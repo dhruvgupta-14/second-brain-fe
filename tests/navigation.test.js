@@ -11,7 +11,8 @@ test('keeps mobile tabs stable and every section discoverable once', () => {
   assert.deepEqual(directory.sort(), [
     '/', '/areas', '/buylist', '/expenses', '/food', '/goals', '/habits', '/journal',
     '/library', '/settings', '/sleep', '/tasks', '/terms', '/vault', '/watchlist',
-  ]);
+    '/calendar',
+  ].sort());
   assert.equal(passwords.reloadDocument, true);
 });
 
