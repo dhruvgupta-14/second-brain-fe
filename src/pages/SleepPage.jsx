@@ -21,7 +21,7 @@ export function SleepPage() {
   const day = validPeriod(date, 'day') ? date : today;
   const select = (date) => editor.setParams({ date }, { replace: true });
   const week = weekDays(day);
-  const { data = [], isPending, error, refetch } = useGet('/sleep', { from: week[0], to: week[6] });
+  const { data = [], isPending, error, refetch } = useGet('/sleep', { from: week[0], to: week.at(-1) });
   const totals = new Map();
   for (const session of data) {
     totals.set(session.sleepDate, (totals.get(session.sleepDate) ?? 0) + session.durationMinutes);

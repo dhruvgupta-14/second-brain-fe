@@ -23,7 +23,7 @@ export function FoodPage() {
   const select = (date) => editor.setParams({ date }, { replace: true });
   const week = weekDays(day);
   const monday = week[0];
-  const { data = [], isPending, error, refetch } = useGet('/food', { from: monday, to: week[6] });
+  const { data = [], isPending, error, refetch } = useGet('/food', { from: monday, to: week.at(-1) });
   const stats = weekStats(data);
   const entries = stats.byDay.get(day) ?? [];
   const add = () => editor.open({});
@@ -36,8 +36,8 @@ export function FoodPage() {
         <div className="space-y-4">
           <Card className="p-3 sm:p-5">
             <div className="mb-3 flex items-center justify-between gap-2 px-1 text-[13px] font-semibold text-muted">
-              <span>{fmtDay(monday, 'month')} – {fmtDay(week[6], 'month')}</span>
-              <span>{stats.byDay.size} of 7 days logged</span>
+              <span>{fmtDay(monday, 'month')} – {fmtDay(week.at(-1), 'month')}</span>
+              <span>{stats.byDay.size} of {week.length} days logged</span>
             </div>
             <WeekChart label="Food entries this week" week={week} selected={day} onSelect={select} maxDate={today}
               valueFor={(date) => stats.byDay.get(date)?.length} compact={String}
