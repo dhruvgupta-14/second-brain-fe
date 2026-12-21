@@ -7,6 +7,7 @@ export const categories = {
   saved: ['Library', '#017981'],
   term: ['Terms', '#9b691d'], buy: ['Purchases', '#a94161'],
   focus: ['Focus', '#7760cd'],
+  reminder: ['Reminders', '#bb572c'],
   journal: ['Journal', '#b64f92'],
 };
 

@@ -8,6 +8,7 @@ import { library, primaryTabs, tasks, today } from './navigation/sections';
 import { useSectionNav } from './navigation/useSectionNav';
 import { useRoutineSync } from './useRoutineSync';
 import { FocusClock } from './FocusClock';
+import { ReminderBell } from './ReminderBell';
 import { SearchPalette } from './SearchPalette';
 
 export function AppShell() {
@@ -52,6 +53,7 @@ export function AppShell() {
     <div className="min-h-dvh md:flex" inert={moreOpen || addOpen}>
       <Sidebar nav={nav} onSearch={openSearch} onAdd={() => setAddOpen(true)} />
       <FocusClock />
+      <ReminderBell />
 
       {/* ── page ── */}
       <main className="pt-safe min-w-0 flex-1 overflow-x-clip pb-28 md:pb-12">
