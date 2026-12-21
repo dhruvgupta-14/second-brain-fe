@@ -8,6 +8,7 @@ import { ScaleIcon } from 'lucide-react';
 import { Dumbbell } from 'lucide-react';
 import { Smile } from 'lucide-react';
 import { Pill } from 'lucide-react';
+import { Smartphone } from 'lucide-react';
 export const today = { to: '/', label: 'Today', icon: Sun, keywords: 'home dashboard' };
 export const tasks = { to: '/tasks', label: 'Tasks', icon: ListChecks, keywords: 'todo to-do done' };
 export const library = { to: '/library', label: 'Library', icon: Library, keywords: 'links notes files reels instagram saved' };
@@ -36,6 +37,7 @@ export const groups = [
       { to: '/workouts', label: 'Workouts', icon: Dumbbell, keywords: 'Exercises and sets' },
       { to: '/mood', label: 'Mood', icon: Smile, keywords: 'Energy, stress and activities' },
       { to: '/medicines', label: 'Medicines', icon: Pill, keywords: 'Doses and schedules' },
+      { to: '/screen', label: 'Screen time', icon: Smartphone, keywords: 'App usage and limits' },
     ],
   },
   {

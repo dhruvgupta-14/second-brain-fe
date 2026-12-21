@@ -22,6 +22,7 @@ test('keeps mobile tabs stable and every section discoverable once', () => {
     '/workouts',
     '/mood',
     '/medicines',
+    '/screen',
   ].sort());
   assert.equal(passwords.reloadDocument, true);
 });
