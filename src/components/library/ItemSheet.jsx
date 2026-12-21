@@ -1,7 +1,7 @@
 import { CheckCircle2, ExternalLink, Inbox, Pin, PinOff, RotateCcw, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { api, errorText } from '@/api/client';
+import { api, errorText, upload } from '@/api/client';
 import { useAction, useGet } from '@/api/hooks';
 import { timeAgo } from '@/lib/dates';
 import { fileSize, hostOf, youtubeId } from '@/lib/labels';
@@ -12,7 +12,51 @@ import { Field, FormError, Textarea } from '../ui/Field';
 import { Sheet } from '../ui/Sheet';
 import { Spinner } from '../ui/bits';
 import { TagInput } from '../ui/TagInput';
-import { CategoryBadge } from './ItemCard';
+import { CategoryBadge, ItemThumb } from './ItemCard';
+
+function InstagramCover({ item, dirty, inTrash }) {
+  const input = useRef(null);
+  const [failed, setFailed] = useState(false);
+  const refresh = useAction(() => api(`/items/${item.id}/preview`, { method: 'POST' }));
+  const cover = useAction((file) => {
+    const body = new FormData();
+    body.append('file', file);
+    return upload(`/items/${item.id}/cover`, body);
+  });
+  const busy = cover.isPending || refresh.isPending;
+  return (
+    <div className="space-y-2">
+      <ItemThumb item={item} onBroken={() => setFailed(true)} className="max-h-64 min-h-28 rounded-2xl object-contain" />
+      {!inTrash && <>
+        <div className="flex flex-wrap gap-2">
+          {!item.file && (
+            <Button size="sm" variant="secondary" loading={refresh.isPending} disabled={busy || dirty}
+              onClick={() => refresh.mutate(undefined, { onSuccess: ({ found }) => toast(found ? 'Preview refreshed' : 'Instagram did not provide a new public preview.') })}>
+              Refresh preview
+            </Button>
+          )}
+          <Button size="sm" variant="secondary" loading={cover.isPending} disabled={busy || dirty} onClick={() => input.current.click()}>
+            {item.file ? 'Replace cover' : 'Upload cover'}
+          </Button>
+          <input hidden type="file" ref={input} accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => {
+            const file = event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            if (file.size > 10 * 1024 * 1024) return toast.error('Choose an image up to 10 MB.');
+            cover.mutate(file, { onSuccess: () => toast.success('Cover saved') });
+          }} />
+        </div>
+        <p className="text-xs text-muted">
+          {dirty ? 'Save your edits before changing the cover.' : <>
+            {(!item.thumbnail || failed) && 'Preview unavailable. Open the link in Instagram or choose a screenshot. '}
+            Uploaded covers are stored in Cloudinary.
+          </>}
+        </p>
+        <FormError>{errorText(cover.error ?? refresh.error)}</FormError>
+      </>}
+    </div>
+  );
+}
 
 /** View and edit one saved item. Changes to tags/notes are saved with the Save button; status and pin act instantly. */
 export function ItemSheet({ id, onClose }) {
@@ -88,6 +132,8 @@ export function ItemSheet({ id, onClose }) {
             <a href={item.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-2xl bg-sunken">
               <img src={item.url} alt={item.title} className="max-h-[50vh] w-full object-contain" />
             </a>
+          ) : item.category === 'instagram' ? (
+            <InstagramCover key={item.updatedAt} item={item} dirty={dirty} inTrash={inTrash} />
           ) : item.thumbnail ? (
             <img src={item.thumbnail} alt="" referrerPolicy="no-referrer" className="max-h-64 w-full rounded-2xl bg-sunken object-cover" />
           ) : null}

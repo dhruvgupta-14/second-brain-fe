@@ -128,7 +128,7 @@ export function AddItemSheet({ initial = {}, onClose, onSaved }) {
                 <ClipboardPaste className="h-5 w-5" />
               </Button>
             </div>
-            <p className="text-[12px] text-muted">YouTube, X, Instagram, Reddit or any website. Title and thumbnail are fetched for you.</p>
+            <p className="text-[12px] text-muted">Public previews are fetched when available. For Instagram, you can also upload a cover after saving.</p>
           </div>
         )}
 

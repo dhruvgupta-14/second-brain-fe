@@ -1,5 +1,7 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Pin } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { api } from '@/api/client';
 import { cn } from '@/lib/cn';
 import { timeAgo } from '@/lib/dates';
 import { CATEGORIES, hostOf } from '@/lib/labels';
@@ -15,16 +17,56 @@ export function CategoryBadge({ category, className }) {
 }
 
 /** Thumbnail, or a soft tinted placeholder with the category icon. */
-export function ItemThumb({ item, className, iconSize = 'h-8 w-8' }) {
-  const [broken, setBroken] = useState(false);
+export function ItemThumb({ item, className, iconSize = 'h-8 w-8', onBroken }) {
+  const [broken, setBroken] = useState(null);
   const c = CATEGORIES[item.category] ?? CATEGORIES.link;
   const Icon = c.icon;
-  if (item.thumbnail && !broken) {
-    return <img src={item.thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} className={cn('w-full bg-sunken object-cover', className)} />;
+  if (item.thumbnail && broken !== item.thumbnail) {
+    return <img src={item.thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => {
+      setBroken(item.thumbnail);
+      onBroken?.();
+    }} className={cn('w-full bg-sunken object-cover', className)} />;
   }
   return (
     <div className={cn('grid w-full place-items-center', className)} style={{ background: c.soft, color: c.color }}>
       <Icon className={iconSize} aria-hidden />
+    </div>
+  );
+}
+
+/** Repair visible legacy cards and expired CDN links one at a time. */
+function InstagramThumb({ item }) {
+  const qc = useQueryClient();
+  const wrapper = useRef(null);
+  const [failed, setFailed] = useState(false);
+  const { mutate, isIdle } = useMutation({
+    scope: { id: 'instagram-previews' },
+    mutationFn: () => api(`/items/${item.id}/preview`, { method: 'POST' }),
+    onSuccess: ({ item: fresh }) => {
+      // Patch the matching card without refetching every page or resetting an open editor.
+      qc.setQueriesData({ queryKey: ['data', '/items'] }, (old) => old?.pages && ({
+        ...old,
+        pages: old.pages.map((page) => ({
+          ...page,
+          items: page.items.map((entry) => entry.id === fresh.id && entry.updatedAt <= fresh.updatedAt ? fresh : entry),
+        })),
+      }));
+    },
+  });
+  useEffect(() => {
+    if (!isIdle || item.deletedAt || item.file || (item.thumbnail && !failed)) return;
+    if (Date.now() - new Date(item.instagramCheckedAt).getTime() < 6 * 60 * 60 * 1000) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      mutate();
+    });
+    observer.observe(wrapper.current);
+    return () => observer.disconnect();
+  }, [item, failed, mutate, isIdle]);
+  return (
+    <div ref={wrapper}>
+      <ItemThumb key={item.instagramCheckedAt} item={item} className={item.thumbnail ? 'max-h-72 min-h-28' : 'aspect-[2/1]'} onBroken={() => setFailed(true)} />
     </div>
   );
 }
@@ -43,6 +85,8 @@ export function ItemCard({ item, onOpen }) {
         <div className="bg-[rgb(214_158_18/0.09)] px-4 pt-4 pb-3">
           <p className="line-clamp-4 font-display text-[15px] leading-snug whitespace-pre-line">{item.content}</p>
         </div>
+      ) : item.category === 'instagram' ? (
+        <InstagramThumb item={item} />
       ) : (
         <ItemThumb item={item} className={item.category === 'youtube' ? 'aspect-video' : item.thumbnail ? 'max-h-72 min-h-28' : 'aspect-[2/1]'} />
       )}
