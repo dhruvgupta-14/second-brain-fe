@@ -1,6 +1,8 @@
 // A goal or area deletion also detaches the linked rows. Other edits have narrower effects.
 const linked = ['/tasks', '/habits', '/items', '/buylist', '/goals', '/areas', '/dashboard', '/today'];
 const dependencies = {
+  '/workout-plans': [],
+  '/workouts': ['/health-overview'],
   '/weight': ['/health-overview'],
   '/targets': ['/health-overview'],
   '/water': ['/health-overview'],

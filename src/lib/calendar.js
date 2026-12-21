@@ -12,6 +12,7 @@ export const categories = {
   decision: ['Decisions', '#146b7e'],
   water: ['Water', '#168cc0'],
   weight: ['Weight', '#218169'],
+  workouts: ['Workouts', '#c25743'],
   journal: ['Journal', '#b64f92'],
 };
 

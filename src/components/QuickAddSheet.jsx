@@ -4,6 +4,7 @@ import { BookOpenText, Film, Link2, ListChecks, Moon, NotebookPen, Repeat, Searc
 import { Bell, Hourglass, Scale } from 'lucide-react';
 import { Droplets } from 'lucide-react';
 import { ScaleIcon } from 'lucide-react';
+import { Dumbbell } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { localDay } from '@/lib/dates';
@@ -14,6 +15,7 @@ import { Input } from './ui/Field';
 import { Sheet } from './ui/Sheet';
 
 const icons = {
+  'workouts': Dumbbell,
   'weight': ScaleIcon,
   'water': Droplets,
   decision: Scale, countdown: Hourglass, reminder: Bell,
