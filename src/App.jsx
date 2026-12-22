@@ -55,6 +55,7 @@ const LoansPage = lazyPage(() => import('./pages/LoansPage'), 'LoansPage');
 const SavingsPage = lazyPage(() => import('./pages/SavingsPage'), 'SavingsPage');
 const WealthPage = lazyPage(() => import('./pages/WealthPage'), 'WealthPage');
 const BillsPage = lazyPage(() => import('./pages/BillsPage'), 'BillsPage');
+const BooksPage = lazyPage(() => import('./pages/BooksPage'), 'BooksPage');
 const TodayPage = lazyPage(() => import('./pages/TodayPage'), 'TodayPage');
 const WatchlistPage = lazyPage(() => import('./pages/WatchlistPage'), 'WatchlistPage');
 const VaultPage = lazyPage(() => import('./vault/VaultPage'), 'VaultPage');
@@ -148,6 +149,7 @@ const router = createBrowserRouter([
           { path: 'savings', element: <SavingsPage /> },
           { path: 'wealth', element: <WealthPage /> },
           { path: 'bills', element: <BillsPage /> },
+          { path: 'books', element: <BooksPage /> },
           { path: 'tasks', element: <TasksPage /> },
           { path: 'habits', element: <HabitsPage /> },
           { path: 'goals', element: <GoalsPage /> },
