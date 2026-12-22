@@ -18,6 +18,7 @@ import { BookMarked } from 'lucide-react';
 import { GraduationCap } from 'lucide-react';
 import { Quote } from 'lucide-react';
 import { Lightbulb } from 'lucide-react';
+import { Users } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { localDay } from '@/lib/dates';
@@ -28,6 +29,7 @@ import { Input } from './ui/Field';
 import { Sheet } from './ui/Sheet';
 
 const icons = {
+  'people': Users,
   'ideas': Lightbulb,
   'quotes': Quote,
   'learning': GraduationCap,

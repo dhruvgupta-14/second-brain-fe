@@ -20,6 +20,7 @@ export const categories = {
   'subscriptions': ['Renewals', '#167a76'],
   'savings': ['Savings', '#167a76'],
   'learning': ['Study', '#167a76'],
+  'people': ['People', '#167a76'],
   journal: ['Journal', '#b64f92'],
 };
 

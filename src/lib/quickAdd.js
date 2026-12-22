@@ -32,10 +32,12 @@ export const actions = [
   { id: 'learning', label: 'Course', hint: 'Courses and study time', keywords: 'learning' },
   { id: 'quotes', label: 'Quote', hint: 'Favourite passages and authors', keywords: 'quotes' },
   { id: 'ideas', label: 'Idea', hint: 'Projects and possibilities', keywords: 'ideas' },
+  { id: 'people', label: 'Person', hint: 'Contacts and follow-ups', keywords: 'people' },
   { id: 'food', label: 'Food', hint: 'Meal or snack', keywords: 'breakfast lunch dinner calories' },
 ];
 
 const suggestions = {
+  'people': ['people'],
   'ideas': ['ideas'],
   'quotes': ['quotes'],
   'learning': ['learning'],
@@ -89,6 +91,7 @@ function healthDestination(id, pathname, search, today) {
 }
 
 export function quickDestination(id, { pathname, search }, today, detail) {
+  if (id === 'people') return { to: '/people?add=1' };
   if (id === 'ideas') return { to: '/ideas?add=1' };
   if (id === 'quotes') return { to: '/quotes?add=1' };
   if (id === 'learning') return { to: '/learning?add=1' };
