@@ -29,10 +29,12 @@ export const actions = [
   { id: 'wealth', label: 'Net worth snapshot', hint: 'Assets and liabilities', keywords: 'net worth' },
   { id: 'bills', label: 'Recurring bill', hint: 'Scheduled expenses', keywords: 'recurring bills' },
   { id: 'books', label: 'Book', hint: 'Reading and highlights', keywords: 'books' },
+  { id: 'learning', label: 'Course', hint: 'Courses and study time', keywords: 'learning' },
   { id: 'food', label: 'Food', hint: 'Meal or snack', keywords: 'breakfast lunch dinner calories' },
 ];
 
 const suggestions = {
+  'learning': ['learning'],
   'books': ['books'],
   'bills': ['bills'],
   'wealth': ['wealth'],
@@ -83,6 +85,7 @@ function healthDestination(id, pathname, search, today) {
 }
 
 export function quickDestination(id, { pathname, search }, today, detail) {
+  if (id === 'learning') return { to: '/learning?add=1' };
   if (id === 'books') return { to: '/books?add=1' };
   if (id === 'bills') return { to: '/bills?add=1' };
   if (id === 'wealth') return { to: '/wealth?add=1' };

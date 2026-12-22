@@ -17,6 +17,7 @@ import { PiggyBank } from 'lucide-react';
 import { Landmark } from 'lucide-react';
 import { ReceiptText } from 'lucide-react';
 import { BookMarked } from 'lucide-react';
+import { GraduationCap } from 'lucide-react';
 export const today = { to: '/', label: 'Today', icon: Sun, keywords: 'home dashboard' };
 export const tasks = { to: '/tasks', label: 'Tasks', icon: ListChecks, keywords: 'todo to-do done' };
 export const library = { to: '/library', label: 'Library', icon: Library, keywords: 'links notes files reels instagram saved' };
@@ -66,6 +67,7 @@ export const groups = [
     name: 'Knowledge', color: 'text-sky-700 dark:text-sky-300',
     items: [library, { to: '/terms', label: 'Terms', icon: BookOpenText, keywords: 'definitions vocabulary' },
       { to: '/books', label: 'Books', icon: BookMarked, keywords: 'Reading and highlights' },
+      { to: '/learning', label: 'Learning', icon: GraduationCap, keywords: 'Courses and study time' },
     ],
   },
   {
