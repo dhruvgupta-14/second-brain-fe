@@ -9,6 +9,7 @@ import { AreaSelect, GoalSelect } from '../pickers';
 import { Button, IconButton } from '../ui/Button';
 import { ConfirmButton } from '../ui/ConfirmButton';
 import { suggestTags } from '@/lib/tagSuggestions';
+import { CheckLink } from './LinkTools';
 import { CollectionPicker } from './Collections';
 import { Field, FormError, Textarea } from '../ui/Field';
 import { Sheet } from '../ui/Sheet';
@@ -200,6 +201,7 @@ export function ItemSheet({ id, onClose }) {
                 {(item.queuePosition != null ? [['up','↑ Move up'],['down','↓ Move down'],['watched','Watched'],['remove','Remove from queue']] :
                   [['add','Watch later']]).map(([key, label]) => <Button key={key} variant="soft" disabled={dirty || queue.isPending} onClick={() => move(key)}>{label}</Button>)}
               </div>
+              {item.url && (!item.file || item.category === 'instagram') && <CheckLink item={item} disabled={dirty} />}
               <Field label="My takeaway" htmlFor="takeaway">
                 <Textarea id="takeaway" value={f.takeaway} maxLength={5000} onChange={set('takeaway')} placeholder="What do you want to remember?" />
               </Field>

@@ -7,6 +7,7 @@ import { useAction, useGet, useItems } from '@/api/hooks';
 import { useEditors } from '@/components/editors/EditorsProvider';
 import { firstUrl } from '@/components/library/AddItemSheet';
 import { localDay } from '@/lib/dates';
+import { LinkTools } from '@/components/library/LinkTools';
 import { CollectionFilter } from '@/components/library/Collections';
 import { ItemCard } from '@/components/library/ItemCard';
 import { PageHeader } from '@/components/PageHeader';
@@ -68,6 +69,7 @@ export function LibraryPage() {
 
   const filters = {
     watch: ['queue', 'watched'].includes(view) ? view : undefined,
+    broken: view === 'broken' ? 'true' : undefined,
     collection: params.get('collection') || undefined,
     category: category || undefined,
     tag: tag || undefined,
@@ -109,6 +111,7 @@ export function LibraryPage() {
         }
       />
 
+      <LinkTools view={view} update={update} open={editors.item} />
       <CollectionFilter value={filters.collection || ''} select={(collection) => update({ collection })} />
       <div className="sticky top-0 z-20 -mx-4 space-y-2.5 bg-bg/90 px-4 pt-1 pb-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
         <div className="relative">
