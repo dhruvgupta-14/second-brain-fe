@@ -26,6 +26,7 @@ test('keeps mobile tabs stable and every section discoverable once', () => {
     '/income',
     '/finance',
     '/subscriptions',
+    '/loans',
   ].sort());
   assert.equal(passwords.reloadDocument, true);
 });

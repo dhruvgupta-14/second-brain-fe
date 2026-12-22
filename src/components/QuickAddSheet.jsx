@@ -10,6 +10,7 @@ import { Pill } from 'lucide-react';
 import { Smartphone } from 'lucide-react';
 import { Banknote } from 'lucide-react';
 import { CalendarClock } from 'lucide-react';
+import { ArrowRightLeft } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { localDay } from '@/lib/dates';
@@ -20,6 +21,7 @@ import { Input } from './ui/Field';
 import { Sheet } from './ui/Sheet';
 
 const icons = {
+  'loans': ArrowRightLeft,
   'subscriptions': CalendarClock,
   'income': Banknote,
   'screen': Smartphone,

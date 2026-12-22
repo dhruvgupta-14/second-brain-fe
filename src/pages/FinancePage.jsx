@@ -33,6 +33,9 @@ export function FinancePage() {
               to={'/' + name.toLowerCase() + '?month=' + month}>{name} →</Link>)}
           </div>
         </Card>
+        <Link to="/loans" className="block rounded-2xl bg-card p-4 text-sm font-semibold">
+          Outstanding through this month · Owed to you {price(data.outstanding.Lent)} · You owe {price(data.outstanding.Borrowed)} →
+        </Link>
         <Link to="/subscriptions" className="block rounded-2xl bg-accent-soft p-4 font-semibold text-accent-ink">
           Scheduled renewals · {price(data.renewals)} →
         </Link>
