@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { BookOpenText, Pencil, X } from 'lucide-react';
 import { useState } from 'react';
 import { useGet } from '@/api/hooks';
@@ -19,6 +20,7 @@ export function TermsPage() {
   return (
     <div>
       <PageHeader title="Terms" subtitle="Words and ideas you’ve picked up." actions={<AddEntry label="New term" onClick={() => editor.open({})} />} />
+      <Link className="mb-4 inline-block font-semibold text-accent-ink" to="/flashcards">Review as flashcards →</Link>
       <div className="mb-4 flex items-center gap-2">
         <EntrySearch label="Search terms and definitions" onChange={setQ} />
         <Select className="w-auto" aria-label="Sort terms" value={sort} onChange={(e) => setSort(e.target.value)}>

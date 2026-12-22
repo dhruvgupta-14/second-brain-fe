@@ -26,7 +26,8 @@ const dependencies = {
   '/expenses': ['/today/summary', '/finance'],
   '/budgets': ['/expenses'],
   '/watchlist': [],
-  '/terms': [],
+  '/terms': ['/flashcards'],
+  '/flashcards': ['/terms'],
   '/buylist': [],
 };
 
