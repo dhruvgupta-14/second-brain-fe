@@ -6,6 +6,7 @@ import { api } from '@/api/client';
 import { useAction, useGet, useItems } from '@/api/hooks';
 import { useEditors } from '@/components/editors/EditorsProvider';
 import { firstUrl } from '@/components/library/AddItemSheet';
+import { localDay } from '@/lib/dates';
 import { CollectionFilter } from '@/components/library/Collections';
 import { ItemCard } from '@/components/library/ItemCard';
 import { PageHeader } from '@/components/PageHeader';
@@ -76,6 +77,7 @@ export function LibraryPage() {
     trash: view === 'trash' ? 'true' : undefined,
   };
   const { data, isPending, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useItems(filters);
+  const { data: picks = [] } = useGet('/items/rediscover', { today:localDay() });
   const { data: stats } = useGet('/items/stats');
   const { data: tags = [] } = useGet('/items/tags');
   const items = data?.pages.flatMap((p) => p.items) ?? [];
@@ -175,6 +177,13 @@ export function LibraryPage() {
         )}
       </div>
 
+      {!filtered && picks.length > 0 && <details className="mb-4 rounded-2xl border border-line bg-card p-3">
+        <summary className="cursor-pointer py-1 font-semibold">Rediscover today · {picks.length}</summary>
+        {picks.map((r) => <button key={r.id} onClick={() => editors.item(r.id)}
+          className="block w-full border-t border-line py-3 text-left text-sm text-accent-ink">
+          <span className="mr-2 text-xs text-muted">{r.category}</span>{r.title}
+        </button>)}
+      </details>}
       {view === 'trash' && (
         <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-sunken px-4 py-3 text-sm">
           <Trash2 className="h-4 w-4 text-muted" />
