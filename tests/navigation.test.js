@@ -36,6 +36,7 @@ test('keeps mobile tabs stable and every section discoverable once', () => {
     '/quotes',
     '/ideas',
     '/people',
+    '/travel',
   ].sort());
   assert.equal(passwords.reloadDocument, true);
 });
