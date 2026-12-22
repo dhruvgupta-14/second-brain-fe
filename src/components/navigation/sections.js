@@ -9,6 +9,7 @@ import { Dumbbell } from 'lucide-react';
 import { Smile } from 'lucide-react';
 import { Pill } from 'lucide-react';
 import { Smartphone } from 'lucide-react';
+import { Banknote } from 'lucide-react';
 export const today = { to: '/', label: 'Today', icon: Sun, keywords: 'home dashboard' };
 export const tasks = { to: '/tasks', label: 'Tasks', icon: ListChecks, keywords: 'todo to-do done' };
 export const library = { to: '/library', label: 'Library', icon: Library, keywords: 'links notes files reels instagram saved' };
@@ -44,6 +45,7 @@ export const groups = [
     name: 'Finance', color: 'text-warn',
     items: [
       { to: '/expenses', label: 'Expenses', icon: Wallet, keywords: 'budget spending money' },
+      { to: '/income', label: 'Income', icon: Banknote, keywords: 'Salary and earnings' },
       { to: '/buylist', label: 'Buylist', icon: ShoppingCart, keywords: 'shopping wishlist' },
     ],
   },

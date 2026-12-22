@@ -8,6 +8,7 @@ import { Dumbbell } from 'lucide-react';
 import { Smile } from 'lucide-react';
 import { Pill } from 'lucide-react';
 import { Smartphone } from 'lucide-react';
+import { Banknote } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { localDay } from '@/lib/dates';
@@ -18,6 +19,7 @@ import { Input } from './ui/Field';
 import { Sheet } from './ui/Sheet';
 
 const icons = {
+  'income': Banknote,
   'screen': Smartphone,
   'medicines': Pill,
   'mood': Smile,

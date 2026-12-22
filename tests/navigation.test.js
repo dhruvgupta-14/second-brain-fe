@@ -23,6 +23,7 @@ test('keeps mobile tabs stable and every section discoverable once', () => {
     '/mood',
     '/medicines',
     '/screen',
+    '/income',
   ].sort());
   assert.equal(passwords.reloadDocument, true);
 });
@@ -31,7 +32,7 @@ test('finds labels, categories and aliases across collapsed groups', () => {
   assert.deepEqual(paths(searchSections('  LIFE ARE ')), ['/areas']);
   assert.deepEqual(paths(searchSections('budget')), ['/expenses']);
   assert.deepEqual(paths(searchSections('health Nap')), ['/sleep']);
-  assert.deepEqual(paths(searchSections('finance')), ['/expenses', '/buylist']);
+  assert.deepEqual(paths(searchSections('finance')), paths(groups.find((g) => g.name === 'Finance').items));
   assert.deepEqual(paths(searchSections('vault')), ['/vault']);
   assert.deepEqual(searchSections('no match'), []);
   for (const { items } of groups) {
