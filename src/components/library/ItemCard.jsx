@@ -72,15 +72,18 @@ function InstagramThumb({ item }) {
 }
 
 /** One saved thing in the library grid. */
-export function ItemCard({ item, onOpen }) {
+export function ItemCard({ item, onOpen, selected }) {
   const isNote = item.category === 'note';
   const source = item.siteName || item.author || hostOf(item.url) || (item.file?.format ? item.file.format.toUpperCase() : '');
   return (
     <button
       type="button"
+      aria-pressed={selected}
+      style={selected ? { outline:'3px solid var(--accent)', outlineOffset:-3 } : undefined}
       onClick={() => onOpen(item)}
       className="group mb-3 block w-full break-inside-avoid overflow-hidden rounded-2xl border border-line/70 bg-card text-left shadow-soft transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:-translate-y-0.5"
     >
+      {selected != null && <span className="block p-2 text-xs font-semibold">{selected ? '✓ Selected' : 'Select'}</span>}
       {isNote ? (
         <div className="bg-[rgb(214_158_18/0.09)] px-4 pt-4 pb-3">
           <p className="line-clamp-4 font-display text-[15px] leading-snug whitespace-pre-line">{item.content}</p>

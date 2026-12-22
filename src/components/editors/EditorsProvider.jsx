@@ -37,7 +37,7 @@ export function EditorsProvider({ children }) {
       {open?.kind === 'goal' && <GoalSheet goal={open.data} onClose={close} />}
       {open?.kind === 'buy' && <BuySheet item={open.data} onClose={close} />}
       {open?.kind === 'add' && <AddItemSheet initial={open.data} onClose={close} />}
-      {open?.kind === 'item' && <ItemSheet id={open.data.id} onClose={close} />}
+      {open?.kind === 'item' && <ItemSheet id={open.data.id} onClose={close} createTask={api.task} />}
     </EditorsContext.Provider>
   );
 }

@@ -7,6 +7,7 @@ import { useAction, useGet, useItems } from '@/api/hooks';
 import { useEditors } from '@/components/editors/EditorsProvider';
 import { firstUrl } from '@/components/library/AddItemSheet';
 import { localDay } from '@/lib/dates';
+import { BulkActions } from '@/components/library/BulkActions';
 import { LinkTools } from '@/components/library/LinkTools';
 import { CollectionFilter } from '@/components/library/Collections';
 import { ItemCard } from '@/components/library/ItemCard';
@@ -23,6 +24,7 @@ export function LibraryPage() {
   const category = params.get('category') ?? '';
   const tag = params.get('tag') ?? '';
   const q = params.get('q') ?? '';
+  const [selection, selectItems] = useState(null);
   const [text, setText] = useState(q);
 
   // Keep the old ?status=inbox links working.
@@ -78,6 +80,7 @@ export function LibraryPage() {
     pinned: view === 'pinned' ? 'true' : undefined,
     trash: view === 'trash' ? 'true' : undefined,
   };
+  useEffect(() => { selectItems(null); }, [view, tag, category, q, filters.collection]);
   const { data, isPending, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useItems(filters);
   const { data: picks = [] } = useGet('/items/rediscover', { today:localDay() });
   const { data: stats } = useGet('/items/stats');
@@ -199,6 +202,7 @@ export function LibraryPage() {
         </div>
       )}
 
+      {view !== 'trash' && !!items.length && <BulkActions items={items} ids={selection} select={selectItems} />}
       {error && <ErrorState error={error} onRetry={refetch} />}
 
       {isPending ? (
@@ -223,7 +227,12 @@ export function LibraryPage() {
           {view === 'queue' && <p className="mb-3 text-sm text-muted">Open an item to move it up or down in the full queue.</p>}
           <div className={view === 'queue' ? 'grid grid-cols-2 items-start gap-3 sm:grid-cols-3 lg:grid-cols-4' : 'columns-2 gap-3 sm:columns-3 lg:columns-4'}>
             {items.map((it) => (
-              <ItemCard key={it.id} item={it} onOpen={() => editors.item(it.id)} />
+              <ItemCard key={it.id} item={it} selected={selection?.includes(it.id)} onOpen={() => {
+                if (!selection) editors.item(it.id);
+                else if (selection.includes(it.id)) selectItems(selection.filter((id) => id !== it.id));
+                else if (selection.length < 100) selectItems([...selection, it.id]);
+                else toast('Select up to 100 at a time.');
+              }} />
             ))}
           </div>
           <div ref={sentinel} className="grid h-16 place-items-center">

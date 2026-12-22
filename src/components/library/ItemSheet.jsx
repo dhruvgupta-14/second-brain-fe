@@ -62,7 +62,7 @@ function InstagramCover({ item, dirty, inTrash }) {
 }
 
 /** View and edit one saved item. Changes to tags/notes are saved with the Save button; status and pin act instantly. */
-export function ItemSheet({ id, onClose }) {
+export function ItemSheet({ id, onClose, createTask }) {
   const { data: item, isPending, error } = useGet(`/items/${id}`);
   const { data: tagList = [] } = useGet('/items/tags');
   const [f, setF] = useState(null);
@@ -197,6 +197,10 @@ export function ItemSheet({ id, onClose }) {
           {!inTrash && (
             <>
               <div className="flex flex-wrap items-center gap-2">
+                <Button variant="secondary" disabled={dirty} onClick={() => createTask({
+                  title:item.title.slice(0, 200), goalId:item.goalId, lifeAreaId:item.lifeAreaId,
+                  description:[item.url, item.takeaway, item.content || item.description].filter(Boolean).join('\n\n').slice(0, 20000),
+                })}>Turn into task</Button>
                 {item.watchedAt && <p className="w-full text-sm text-muted">Watched {new Date(item.watchedAt).toLocaleDateString()}</p>}
                 {(item.queuePosition != null ? [['up','↑ Move up'],['down','↓ Move down'],['watched','Watched'],['remove','Remove from queue']] :
                   [['add','Watch later']]).map(([key, label]) => <Button key={key} variant="soft" disabled={dirty || queue.isPending} onClick={() => move(key)}>{label}</Button>)}
