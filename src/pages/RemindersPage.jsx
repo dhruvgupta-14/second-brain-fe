@@ -43,7 +43,11 @@ export function RemindersPage() {
           {!items.length && <p className="text-sm text-muted">No reminders due right now.</p>}
           <div className="divide-y divide-line">{items.sort((a, b) => a.at.localeCompare(b.at)).map((r) =>
             <div key={r.id} className="py-2">
-              <button className="block w-full py-2 text-left" onClick={() => r.medicine ? navigate('/medicines?date=' + (r.pendingAt && r.pendingDay || toDay(new Date(r.at)))) : edit(r)}>
+              <button className="block w-full py-2 text-left" onClick={() => {
+                if (r.source) navigate('/' + r.source.replace('/', '?edit='));
+                else if (r.medicine) navigate('/medicines?date=' + (r.pendingAt && r.pendingDay || toDay(new Date(r.at))));
+                else edit(r);
+              }}>
                 <span className="block font-semibold">{r.title}</span>
                 <span className="text-sm text-muted">{new Date(r.at).toLocaleString()} · {r.frequency}</span>
               </button>

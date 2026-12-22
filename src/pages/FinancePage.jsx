@@ -33,6 +33,9 @@ export function FinancePage() {
               to={'/' + name.toLowerCase() + '?month=' + month}>{name} →</Link>)}
           </div>
         </Card>
+        <Link to="/subscriptions" className="block rounded-2xl bg-accent-soft p-4 font-semibold text-accent-ink">
+          Scheduled renewals · {price(data.renewals)} →
+        </Link>
         <Card className="p-4">
           <SectionTitle>Six months of cash flow</SectionTitle>
           {data.flow.map((r) => <button key={r.month} onClick={() => set({ month: r.month })}

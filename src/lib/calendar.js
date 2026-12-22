@@ -17,6 +17,7 @@ export const categories = {
   medicines: ['Medicines', '#148a79'],
   screen: ['Screen time', '#3366ab'],
   'income': ['Income', '#167a76'],
+  'subscriptions': ['Renewals', '#167a76'],
   journal: ['Journal', '#b64f92'],
 };
 

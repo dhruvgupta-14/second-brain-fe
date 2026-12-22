@@ -11,6 +11,7 @@ import { Pill } from 'lucide-react';
 import { Smartphone } from 'lucide-react';
 import { Banknote } from 'lucide-react';
 import { ChartNoAxesCombined } from 'lucide-react';
+import { CalendarClock } from 'lucide-react';
 export const today = { to: '/', label: 'Today', icon: Sun, keywords: 'home dashboard' };
 export const tasks = { to: '/tasks', label: 'Tasks', icon: ListChecks, keywords: 'todo to-do done' };
 export const library = { to: '/library', label: 'Library', icon: Library, keywords: 'links notes files reels instagram saved' };
@@ -48,6 +49,7 @@ export const groups = [
       { to: '/expenses', label: 'Expenses', icon: Wallet, keywords: 'budget spending money' },
       { to: '/income', label: 'Income', icon: Banknote, keywords: 'Salary and earnings' },
       { to: '/finance', label: 'Finance', icon: ChartNoAxesCombined, keywords: 'Balance and cash flow' },
+      { to: '/subscriptions', label: 'Subscriptions', icon: CalendarClock, keywords: 'Renewals and plans' },
       { to: '/buylist', label: 'Buylist', icon: ShoppingCart, keywords: 'shopping wishlist' },
     ],
   },

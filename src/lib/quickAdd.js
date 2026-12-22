@@ -23,10 +23,12 @@ export const actions = [
   { id: 'countdown', label: 'Countdown', hint: 'An important date', keywords: 'event birthday trip exam' },
   { id: 'reminder', label: 'Reminder', hint: 'Schedule an alert', keywords: 'notification snooze' },
   { id: 'income', label: 'Income', hint: 'Salary and earnings', keywords: 'income' },
+  { id: 'subscriptions', label: 'Subscription', hint: 'Renewals and plans', keywords: 'subscriptions' },
   { id: 'food', label: 'Food', hint: 'Meal or snack', keywords: 'breakfast lunch dinner calories' },
 ];
 
 const suggestions = {
+  'subscriptions': ['subscriptions'],
   'income': ['income'],
   'screen': ['screen'],
   'medicines': ['medicines'],
@@ -71,6 +73,7 @@ function healthDestination(id, pathname, search, today) {
 }
 
 export function quickDestination(id, { pathname, search }, today, detail) {
+  if (id === 'subscriptions') return { to: '/subscriptions?add=1' };
   if (id === 'income') return { to: '/income?add=1' };
   if (id === 'screen') return healthDestination(id, pathname, search, today);
   if (id === 'medicines') return healthDestination(id, pathname, search, today);
