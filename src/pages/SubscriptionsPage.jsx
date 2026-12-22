@@ -7,6 +7,7 @@ import { price } from '@/lib/expenses';
 const fields = [name('Service'), amount, choice('frequency', 'Billing cycle', ['monthly', 'yearly']),
   { ...dated, key: 'start', label: 'First renewal' },
   { key: 'active', label: 'Active subscription', type: 'check', initial: true },
+  { key: 'autoPost', label: 'Automatically log renewals in Expenses from today', type: 'check' },
   { key: 'notify', label: 'Remind on renewal day', type: 'check' },
   { key: 'time', label: 'Reminder time', type: 'time', initial: '09:00' }, notes];
 
@@ -21,6 +22,7 @@ export function SubscriptionsPage() {
         <p className="text-sm text-muted">{price(annual)} per year at current rates. Schedules alone do not count as spending.</p>
       </Card>;
     }}>
-    {(r) => <p className="text-sm text-muted">{r.frequency} · {r.active ? 'Renews ' + fmtDay(r.next) + (r.notify ? ' · Alert ' + r.time : '') : 'Paused'}</p>}
+    {(r) => <p className="text-sm text-muted">{r.frequency} · {r.active ? 'Renews ' + fmtDay(r.next) + (r.notify ? ' · Alert ' + r.time : '') : 'Paused'}
+      {r.active && r.autoPost && ' · Automatic expense'}</p>}
   </Records>;
 }

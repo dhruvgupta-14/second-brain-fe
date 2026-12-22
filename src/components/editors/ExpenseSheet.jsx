@@ -4,7 +4,7 @@ import { fmtDay, localDay } from '@/lib/dates';
 import { toPaise } from '@/lib/expenses';
 import { EntrySheet } from './EntrySheet';
 
-const categories = [
+export const categories = [
   'Food & drinks', 'Travel & transport', 'Shopping', 'Health', 'Education',
   'Entertainment', 'Bills & subscriptions', 'Personal', 'Other',
 ];

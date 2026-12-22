@@ -15,6 +15,7 @@ import { CalendarClock } from 'lucide-react';
 import { ArrowRightLeft } from 'lucide-react';
 import { PiggyBank } from 'lucide-react';
 import { Landmark } from 'lucide-react';
+import { ReceiptText } from 'lucide-react';
 export const today = { to: '/', label: 'Today', icon: Sun, keywords: 'home dashboard' };
 export const tasks = { to: '/tasks', label: 'Tasks', icon: ListChecks, keywords: 'todo to-do done' };
 export const library = { to: '/library', label: 'Library', icon: Library, keywords: 'links notes files reels instagram saved' };
@@ -56,6 +57,7 @@ export const groups = [
       { to: '/loans', label: 'Lent & borrowed', icon: ArrowRightLeft, keywords: 'Track repayments' },
       { to: '/savings', label: 'Savings', icon: PiggyBank, keywords: 'Targets and contributions' },
       { to: '/wealth', label: 'Net worth', icon: Landmark, keywords: 'Assets and liabilities' },
+      { to: '/bills', label: 'Recurring bills', icon: ReceiptText, keywords: 'Scheduled expenses' },
       { to: '/buylist', label: 'Buylist', icon: ShoppingCart, keywords: 'shopping wishlist' },
     ],
   },
