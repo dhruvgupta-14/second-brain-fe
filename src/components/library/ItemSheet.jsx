@@ -8,6 +8,7 @@ import { fileSize, hostOf, youtubeId } from '@/lib/labels';
 import { AreaSelect, GoalSelect } from '../pickers';
 import { Button, IconButton } from '../ui/Button';
 import { ConfirmButton } from '../ui/ConfirmButton';
+import { CollectionPicker } from './Collections';
 import { Field, FormError, Textarea } from '../ui/Field';
 import { Sheet } from '../ui/Sheet';
 import { Spinner } from '../ui/bits';
@@ -70,6 +71,7 @@ export function ItemSheet({ id, onClose }) {
         title: item.title,
         content: item.content ?? '',
         description: item.description ?? '',
+        collectionIds: item.collectionIds ?? [],
         tags: item.tags ?? [],
         goalId: item.goalId,
         lifeAreaId: item.lifeAreaId,
@@ -87,6 +89,7 @@ export function ItemSheet({ id, onClose }) {
     (f.title !== item.title ||
       (item.category === 'note' && f.content !== (item.content ?? '')) ||
       f.description !== (item.description ?? '') ||
+      f.collectionIds.join() !== (item.collectionIds ?? []).join() ||
       f.tags.join() !== (item.tags ?? []).join() ||
       (f.goalId ?? null) !== (item.goalId ?? null) ||
       (f.lifeAreaId ?? null) !== (item.lifeAreaId ?? null));
@@ -95,6 +98,7 @@ export function ItemSheet({ id, onClose }) {
     const body = {
       title: f.title.trim() || item.title,
       description: f.description.trim() || null,
+      collectionIds: f.collectionIds,
       tags: f.tags,
       goalId: f.goalId || null,
       lifeAreaId: f.lifeAreaId || null,
@@ -185,6 +189,7 @@ export function ItemSheet({ id, onClose }) {
 
           {!inTrash && (
             <>
+              <CollectionPicker ids={f.collectionIds} change={set('collectionIds')} />
               <Field label="Tags">
                 <TagInput value={f.tags} onChange={set('tags')} suggestions={tagList.map((t) => t.name)} />
               </Field>

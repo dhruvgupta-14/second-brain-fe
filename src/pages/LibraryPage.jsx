@@ -6,6 +6,7 @@ import { api } from '@/api/client';
 import { useAction, useGet, useItems } from '@/api/hooks';
 import { useEditors } from '@/components/editors/EditorsProvider';
 import { firstUrl } from '@/components/library/AddItemSheet';
+import { CollectionFilter } from '@/components/library/Collections';
 import { ItemCard } from '@/components/library/ItemCard';
 import { PageHeader } from '@/components/PageHeader';
 import { Button } from '@/components/ui/Button';
@@ -65,6 +66,7 @@ export function LibraryPage() {
   }, [text]);
 
   const filters = {
+    collection: params.get('collection') || undefined,
     category: category || undefined,
     tag: tag || undefined,
     q: q || undefined,
@@ -90,7 +92,7 @@ export function LibraryPage() {
     return () => io.disconnect();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const filtered = Boolean(category || tag || q || view !== 'all');
+  const filtered = Boolean(category || tag || q || view !== 'all' || filters.collection);
 
   return (
     <div>
@@ -104,6 +106,7 @@ export function LibraryPage() {
         }
       />
 
+      <CollectionFilter value={filters.collection || ''} select={(collection) => update({ collection })} />
       <div className="sticky top-0 z-20 -mx-4 space-y-2.5 bg-bg/90 px-4 pt-1 pb-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted" />
@@ -191,7 +194,7 @@ export function LibraryPage() {
         </div>
       ) : items.length === 0 ? (
         filtered ? (
-          <Empty icon={Search} title="Nothing here" action={<Button variant="secondary" onClick={() => (setText(''), update({ view: null, category: null, tag: null, q: null }))}>Clear filters</Button>}>
+          <Empty icon={Search} title="Nothing here" action={<Button variant="secondary" onClick={() => (setText(''), setParams({}))}>Clear filters</Button>}>
             {view === 'trash' ? 'The trash is empty.' : 'Try a different filter or search.'}
           </Empty>
         ) : (
