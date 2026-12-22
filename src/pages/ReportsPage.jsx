@@ -1,3 +1,4 @@
+import { ReportTrends } from '@/components/ReportTrends';
 import { useState } from 'react';
 import { useGet } from '@/api/hooks';
 import { PageHeader } from '@/components/PageHeader';
@@ -58,6 +59,7 @@ export function ReportsPage() {
     {isPending ? <Skeleton className="h-72" /> : error ? <ErrorState error={error} onRetry={refetch} /> :
       <div className="space-y-4">
         <Comparison {...data} />
+        <ReportTrends days={data.current.days} unit={unit} />
       </div>}
   </div>;
 }
