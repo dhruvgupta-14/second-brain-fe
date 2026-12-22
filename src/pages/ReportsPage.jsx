@@ -1,3 +1,4 @@
+import { YearReview } from '@/components/YearReview';
 import { ReportTrends } from '@/components/ReportTrends';
 import { useState } from 'react';
 import { useGet } from '@/api/hooks';
@@ -58,6 +59,7 @@ export function ReportsPage() {
       onChange={(v) => select(unit === 'month' ? v + '-01' : v)} />}
     {isPending ? <Skeleton className="h-72" /> : error ? <ErrorState error={error} onRetry={refetch} /> :
       <div className="space-y-4">
+        {unit === 'year' && <YearReview current={data.current} previous={data.previous} />}
         <Comparison {...data} />
         <ReportTrends days={data.current.days} unit={unit} />
       </div>}
