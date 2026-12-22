@@ -23,6 +23,7 @@ import { Quote } from 'lucide-react';
 import { Lightbulb } from 'lucide-react';
 import { Users } from 'lucide-react';
 import { Plane } from 'lucide-react';
+import { ChartSpline } from 'lucide-react';
 export const today = { to: '/', label: 'Today', icon: Sun, keywords: 'home dashboard' };
 export const tasks = { to: '/tasks', label: 'Tasks', icon: ListChecks, keywords: 'todo to-do done' };
 export const library = { to: '/library', label: 'Library', icon: Library, keywords: 'links notes files reels instagram saved' };
@@ -85,6 +86,7 @@ export const groups = [
     items: [
       { to: '/journal', label: 'Journal', icon: BookOpen, keywords: 'diary' },
       { to: '/watchlist', label: 'Watchlist', icon: Film, keywords: 'movies series shows standup' },
+      { to: '/reports', label: 'Life Report', icon: ChartSpline, keywords: 'Monthly and yearly analytics' },
       { to: '/areas', label: 'Life areas', icon: Compass },
     ],
   },

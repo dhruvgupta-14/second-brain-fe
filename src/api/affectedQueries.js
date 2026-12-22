@@ -39,6 +39,7 @@ export function affectedQueries(resource) {
       if (resource === '/auth') return false;
       // Full reset and unrecognised future writes keep the safe invalidation fallback.
       if (!paths) return true;
+      if (path === '/reports') return true;
       if (path === '/calendar') return resource !== '/budgets';
       if (path === '/search') return resource !== '/budgets';
       if (path === '/today/summary') return paths.includes(path);
