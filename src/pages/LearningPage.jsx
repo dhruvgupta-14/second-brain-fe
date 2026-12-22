@@ -13,9 +13,9 @@ const done = (r) => r.modules.filter((m) => m.done).length;
 export function LearningPage() {
   return <Records path="/learning" title="Learning" singular="course" fields={fields} searchable
     empty="Start a course and add modules, resources or study sessions."
-    summary={(rows) => !!rows.length && <Card className="p-4 font-semibold">{total(rows.flatMap((r) => r.sessions))} studied · {rows.filter((r) => r.modules.length && done(r) === r.modules.length).length} courses completed</Card>}>
+    summary={(rows) => !!rows.length && <Card className="p-4 font-semibold">{total(rows.flatMap((r) => r.sessions))} studied · Courses completed {rows.filter((r) => r.modules.length && done(r) === r.modules.length).length}</Card>}>
     {(r) => <>
-      <p>{total(r.sessions)} · {done(r)} of {r.modules.length} modules complete</p>
+      <p>{total(r.sessions)} · Modules completed {done(r)} / {r.modules.length}</p>
       {!!r.modules.length && <Progress label={r.title} value={100 * done(r) / r.modules.length} />}
       <History label="Modules" rows={r.modules}>{(m) => <span>{m.done ? '✓' : '○'} {m.title}</span>}</History>
       {r.resources.map((link, i) => <a key={i} href={link.url} target="_blank" rel="noopener noreferrer" className="block py-2 text-accent-ink underline">{link.title} ↗</a>)}

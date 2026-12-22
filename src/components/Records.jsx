@@ -53,7 +53,7 @@ function Fields({ fields, row, set, prefix = 'record' }) {
       <Button variant="soft" disabled={value.length >= (max ?? 500)} onClick={() => change([...value, draft(fields, {})])}>+ Add {label.toLowerCase()}</Button>
     </fieldset>;
     if (type === 'check') return <label key={id} className="flex items-center gap-3 py-2 font-semibold">
-      <input type="checkbox" className="size-5" checked={value} onChange={(e) => change(e.target.checked)} />{label}</label>;
+      <input type="checkbox" className="size-5 shrink-0" checked={value} onChange={(e) => change(e.target.checked)} />{label}</label>;
     if (type === 'date' || type === 'time') return <DateField key={id} {...props} type={type} min={min} max={max}
       label={label + (optional ? ' (optional)' : '')} onChange={change} />;
     return <Field key={id} htmlFor={id} label={label + (optional ? ' (optional)' : '')} hint={hint}>
@@ -85,7 +85,8 @@ export function Records({ path, title, singular, fields, children, summary, quer
   const visible = data.filter((r) => (!filter || filter(r)) && (!search.trim() ||
     JSON.stringify(Object.values(r)).toLowerCase().includes(search.trim().toLowerCase())));
   return <div>
-    <PageHeader title={title} actions={<AddEntry compact label={'Add ' + singular} onClick={() => editor.open({})} />} />
+    <PageHeader title={<span className="max-[379px]:text-[26px]">{title}</span>}
+      actions={<AddEntry compact label={'Add ' + singular} onClick={() => editor.open({})} />} />
     {tools}
     {isPending ? <Skeleton className="h-48" /> : error ? <ErrorState error={error} onRetry={refetch} /> :
       <div className="space-y-4">

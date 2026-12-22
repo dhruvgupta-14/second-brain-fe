@@ -11,5 +11,5 @@ const topics = {
 export function suggestTags({ title, content, description, tags }) {
   const text = [title, description, content].join(' ');
   const used = new Set(tags.map((t) => t.toLowerCase()));
-  return Object.keys(topics).filter((k) => !used.has(k) && topics[k].test(text)).slice(0, Math.max(0, Math.min(4, 50 - used.size)));
+  return Object.keys(topics).filter((k) => !used.has(k) && topics[k].test(text)).slice(0, Math.max(0, Math.min(4, 30 - used.size)));
 }

@@ -17,10 +17,10 @@ export function YearReview({ current, previous }) {
   };
   return <Card className="space-y-3 p-4">
     <h2 className="text-2xl">{year} in review</h2>
-    <p className="text-sm text-muted">Through {fmtDay(current.to)} · {current.totals.goals} goals reached · {current.totals.terms} terms learned</p>
+    <p className="text-sm text-muted">Through {fmtDay(current.to)} · Goals reached {current.totals.goals} · Terms learned {current.totals.terms}</p>
     <StatGrid>
       <Stat label="Active days" value={active} />
-      <Stat label="Longest streak" value={longest + ' days'} />
+      <Stat label="Longest streak" value={longest + (longest === 1 ? ' day' : ' days')} />
       <Stat label="Daily task record" value={busiest?.tasks || 0} detail={busiest && fmtDay(busiest.date)} />
       <Stat label="Top task month" value={topMonth ? fmtDay(topMonth + '-01','monthYear') : '—'} />
     </StatGrid>

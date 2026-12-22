@@ -179,6 +179,7 @@ export function ItemSheet({ id, onClose, createTask }) {
                 </a>
               )}
               <Button
+                disabled={dirty}
                 variant={item.status === 'inbox' ? 'soft' : 'secondary'}
                 onClick={() => patch.mutate({ status: item.status === 'inbox' ? 'done' : 'inbox' }, { onSuccess: (r) => toast(r.status === 'done' ? 'Marked as done' : 'Back in inbox') })}
               >
@@ -187,6 +188,7 @@ export function ItemSheet({ id, onClose, createTask }) {
               </Button>
               <IconButton
                 variant="secondary"
+                disabled={dirty}
                 label={item.pinned ? 'Unpin' : 'Pin'}
                 icon={item.pinned ? PinOff : Pin}
                 onClick={() => patch.mutate({ pinned: !item.pinned })}
