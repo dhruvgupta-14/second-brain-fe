@@ -26,10 +26,12 @@ export const actions = [
   { id: 'subscriptions', label: 'Subscription', hint: 'Renewals and plans', keywords: 'subscriptions' },
   { id: 'loans', label: 'Loan', hint: 'Track repayments', keywords: 'lent & borrowed' },
   { id: 'savings', label: 'Savings goal', hint: 'Targets and contributions', keywords: 'savings' },
+  { id: 'wealth', label: 'Net worth snapshot', hint: 'Assets and liabilities', keywords: 'net worth' },
   { id: 'food', label: 'Food', hint: 'Meal or snack', keywords: 'breakfast lunch dinner calories' },
 ];
 
 const suggestions = {
+  'wealth': ['wealth'],
   'savings': ['savings'],
   'loans': ['loans'],
   'subscriptions': ['subscriptions'],
@@ -77,6 +79,7 @@ function healthDestination(id, pathname, search, today) {
 }
 
 export function quickDestination(id, { pathname, search }, today, detail) {
+  if (id === 'wealth') return { to: '/wealth?add=1' };
   if (id === 'savings') return { to: '/savings?add=1' };
   if (id === 'loans') return { to: '/loans?add=1' };
   if (id === 'subscriptions') return { to: '/subscriptions?add=1' };
