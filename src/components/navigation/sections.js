@@ -20,6 +20,7 @@ import { BookMarked } from 'lucide-react';
 import { GraduationCap } from 'lucide-react';
 import { Layers } from 'lucide-react';
 import { Quote } from 'lucide-react';
+import { Lightbulb } from 'lucide-react';
 export const today = { to: '/', label: 'Today', icon: Sun, keywords: 'home dashboard' };
 export const tasks = { to: '/tasks', label: 'Tasks', icon: ListChecks, keywords: 'todo to-do done' };
 export const library = { to: '/library', label: 'Library', icon: Library, keywords: 'links notes files reels instagram saved' };
@@ -72,6 +73,7 @@ export const groups = [
       { to: '/learning', label: 'Learning', icon: GraduationCap, keywords: 'Courses and study time' },
       { to: '/flashcards', label: 'Flashcards', icon: Layers, keywords: 'Review terms' },
       { to: '/quotes', label: 'Quotes', icon: Quote, keywords: 'Favourite passages and authors' },
+      { to: '/ideas', label: 'Ideas', icon: Lightbulb, keywords: 'Projects and possibilities' },
     ],
   },
   {
