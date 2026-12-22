@@ -11,6 +11,7 @@ import { Smartphone } from 'lucide-react';
 import { Banknote } from 'lucide-react';
 import { CalendarClock } from 'lucide-react';
 import { ArrowRightLeft } from 'lucide-react';
+import { PiggyBank } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { localDay } from '@/lib/dates';
@@ -21,6 +22,7 @@ import { Input } from './ui/Field';
 import { Sheet } from './ui/Sheet';
 
 const icons = {
+  'savings': PiggyBank,
   'loans': ArrowRightLeft,
   'subscriptions': CalendarClock,
   'income': Banknote,
