@@ -20,7 +20,7 @@ function AmountField({ value, onChange }) {
 
 export function ExpenseSheet({ item, month, onClose, onSaved }) {
   const today = localDay();
-  const [amount, setAmount] = useState(item.id ? String(item.amountPaise / 100) : '');
+  const [amount, setAmount] = useState(item.amountPaise ? String(item.amountPaise / 100) : '');
   const [purpose, setPurpose] = useState(item.purpose ?? '');
   const [date, setDate] = useState(item.date ?? (today.startsWith(month) ? today : `${month}-01`));
   const [category, setCategory] = useState(item.category ?? 'Other');
@@ -29,6 +29,7 @@ export function ExpenseSheet({ item, month, onClose, onSaved }) {
     <EntrySheet title={item.id ? 'Edit expense' : 'Add expense'} path="/expenses" id={item.id}
       body={{ amountPaise, purpose, category, date }} disabled={!amountPaise || !purpose.trim() || !date}
       onClose={onClose} onSaved={onSaved}>
+      {item.scanned && <p className="text-sm text-muted">Review the merchant, amount and date before saving. Fill any missing fields.</p>}
       <AmountField value={amount} onChange={setAmount} />
       <Field label="Purpose" htmlFor="purpose">
         <Input id="purpose" required value={purpose} onChange={(e) => setPurpose(e.target.value)} maxLength={300} placeholder="e.g. Dinner with friends" />

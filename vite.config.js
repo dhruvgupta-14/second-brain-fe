@@ -1,11 +1,38 @@
+import { readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// Serve the OCR files from this origin, on demand. Receipt photos stay in the browser.
+function receiptAssets() {
+  const assets = new Map([
+    ['worker.min.js', 'tesseract.js/dist/worker.min.js'],
+    ['eng.traineddata.gz', '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz'],
+    ...['tesseract-core-lstm.wasm.js', 'tesseract-core-simd-lstm.wasm.js'].map((file) => [file, 'tesseract.js-core/' + file]),
+  ]);
+  const read = (file) => readFileSync(new URL('./node_modules/' + file, import.meta.url));
+  return {
+    name: 'receipt-assets',
+    configureServer(server) {
+      server.middlewares.use('/ocr', (req, res, next) => {
+        const file = assets.get(req.url.slice(1));
+        if (!file) return next();
+        res.setHeader('Content-Type', file.endsWith('.js') ? 'application/javascript' : 'application/octet-stream');
+        res.end(read(file));
+      });
+    },
+    generateBundle() {
+      for (const [name, file] of assets)
+        this.emitFile({ type: 'asset', fileName: 'ocr/' + name, source: read(file) });
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
+    receiptAssets(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -41,6 +68,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        globIgnores: ['ocr/**'],
         importScripts: ['/notifications.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         navigateFallback: '/index.html',

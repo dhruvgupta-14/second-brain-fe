@@ -1,3 +1,4 @@
+import { ReceiptScanner } from '@/components/ReceiptScanner';
 import { ChevronDown, Pencil, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { useGet } from '@/api/hooks';
@@ -27,6 +28,7 @@ export function ExpensesPage() {
   return (
     <div>
       <PageHeader title="Expenses" actions={<AddEntry label="Add expense" onClick={add} />} />
+      <ReceiptScanner open={editor.open} />
       <PeriodPicker label="Expense month" unit="month" value={month} max={current} onChange={select} />
       {isPending ? <Skeleton className="h-72" /> : error ? <ErrorState error={error} onRetry={refetch} /> : (
         <MonthlyLedger key={month} month={month} today={today} data={data} open={editor.open} editBudget={() => setBudgetOpen(true)} />
