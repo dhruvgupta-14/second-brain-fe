@@ -58,6 +58,7 @@ const BillsPage = lazyPage(() => import('./pages/BillsPage'), 'BillsPage');
 const BooksPage = lazyPage(() => import('./pages/BooksPage'), 'BooksPage');
 const LearningPage = lazyPage(() => import('./pages/LearningPage'), 'LearningPage');
 const FlashcardsPage = lazyPage(() => import('./pages/FlashcardsPage'), 'FlashcardsPage');
+const QuotesPage = lazyPage(() => import('./pages/QuotesPage'), 'QuotesPage');
 const TodayPage = lazyPage(() => import('./pages/TodayPage'), 'TodayPage');
 const WatchlistPage = lazyPage(() => import('./pages/WatchlistPage'), 'WatchlistPage');
 const VaultPage = lazyPage(() => import('./vault/VaultPage'), 'VaultPage');
@@ -154,6 +155,7 @@ const router = createBrowserRouter([
           { path: 'books', element: <BooksPage /> },
           { path: 'learning', element: <LearningPage /> },
           { path: 'flashcards', element: <FlashcardsPage /> },
+          { path: 'quotes', element: <QuotesPage /> },
           { path: 'tasks', element: <TasksPage /> },
           { path: 'habits', element: <HabitsPage /> },
           { path: 'goals', element: <GoalsPage /> },

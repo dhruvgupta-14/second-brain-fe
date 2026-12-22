@@ -30,10 +30,12 @@ export const actions = [
   { id: 'bills', label: 'Recurring bill', hint: 'Scheduled expenses', keywords: 'recurring bills' },
   { id: 'books', label: 'Book', hint: 'Reading and highlights', keywords: 'books' },
   { id: 'learning', label: 'Course', hint: 'Courses and study time', keywords: 'learning' },
+  { id: 'quotes', label: 'Quote', hint: 'Favourite passages and authors', keywords: 'quotes' },
   { id: 'food', label: 'Food', hint: 'Meal or snack', keywords: 'breakfast lunch dinner calories' },
 ];
 
 const suggestions = {
+  'quotes': ['quotes'],
   'learning': ['learning'],
   'books': ['books'],
   'bills': ['bills'],
@@ -85,6 +87,7 @@ function healthDestination(id, pathname, search, today) {
 }
 
 export function quickDestination(id, { pathname, search }, today, detail) {
+  if (id === 'quotes') return { to: '/quotes?add=1' };
   if (id === 'learning') return { to: '/learning?add=1' };
   if (id === 'books') return { to: '/books?add=1' };
   if (id === 'bills') return { to: '/bills?add=1' };

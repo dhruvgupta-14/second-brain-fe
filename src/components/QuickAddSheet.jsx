@@ -16,6 +16,7 @@ import { Landmark } from 'lucide-react';
 import { ReceiptText } from 'lucide-react';
 import { BookMarked } from 'lucide-react';
 import { GraduationCap } from 'lucide-react';
+import { Quote } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { localDay } from '@/lib/dates';
@@ -26,6 +27,7 @@ import { Input } from './ui/Field';
 import { Sheet } from './ui/Sheet';
 
 const icons = {
+  'quotes': Quote,
   'learning': GraduationCap,
   'books': BookMarked,
   'bills': ReceiptText,
