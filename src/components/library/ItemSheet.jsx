@@ -8,6 +8,7 @@ import { fileSize, hostOf, youtubeId } from '@/lib/labels';
 import { AreaSelect, GoalSelect } from '../pickers';
 import { Button, IconButton } from '../ui/Button';
 import { ConfirmButton } from '../ui/ConfirmButton';
+import { suggestTags } from '@/lib/tagSuggestions';
 import { CollectionPicker } from './Collections';
 import { Field, FormError, Textarea } from '../ui/Field';
 import { Sheet } from '../ui/Sheet';
@@ -72,6 +73,7 @@ export function ItemSheet({ id, onClose }) {
         content: item.content ?? '',
         description: item.description ?? '',
         collectionIds: item.collectionIds ?? [],
+        takeaway: item.takeaway || '',
         tags: item.tags ?? [],
         goalId: item.goalId,
         lifeAreaId: item.lifeAreaId,
@@ -90,6 +92,7 @@ export function ItemSheet({ id, onClose }) {
       (item.category === 'note' && f.content !== (item.content ?? '')) ||
       f.description !== (item.description ?? '') ||
       f.collectionIds.join() !== (item.collectionIds ?? []).join() ||
+      f.takeaway !== (item.takeaway || '') ||
       f.tags.join() !== (item.tags ?? []).join() ||
       (f.goalId ?? null) !== (item.goalId ?? null) ||
       (f.lifeAreaId ?? null) !== (item.lifeAreaId ?? null));
@@ -99,6 +102,7 @@ export function ItemSheet({ id, onClose }) {
       title: f.title.trim() || item.title,
       description: f.description.trim() || null,
       collectionIds: f.collectionIds,
+      takeaway: f.takeaway,
       tags: f.tags,
       goalId: f.goalId || null,
       lifeAreaId: f.lifeAreaId || null,
@@ -189,9 +193,15 @@ export function ItemSheet({ id, onClose }) {
 
           {!inTrash && (
             <>
+              <Field label="My takeaway" htmlFor="takeaway">
+                <Textarea id="takeaway" value={f.takeaway} maxLength={5000} onChange={set('takeaway')} placeholder="What do you want to remember?" />
+              </Field>
               <CollectionPicker ids={f.collectionIds} change={set('collectionIds')} />
               <Field label="Tags">
                 <TagInput value={f.tags} onChange={set('tags')} suggestions={tagList.map((t) => t.name)} />
+                <div className="flex flex-wrap gap-2">
+                  {suggestTags(f).map((tag) => <Button key={tag} size="sm" variant="soft" onClick={() => set('tags')([...f.tags, tag])}>+ {tag}</Button>)}
+                </div>
               </Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Goal" htmlFor="item-goal">
