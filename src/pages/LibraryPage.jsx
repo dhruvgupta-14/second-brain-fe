@@ -66,6 +66,7 @@ export function LibraryPage() {
   }, [text]);
 
   const filters = {
+    watch: ['queue', 'watched'].includes(view) ? view : undefined,
     collection: params.get('collection') || undefined,
     category: category || undefined,
     tag: tag || undefined,
@@ -127,6 +128,8 @@ export function LibraryPage() {
           <Chip active={view === 'all' && !category} onClick={() => update({ view: null, category: null })} count={stats?.total}>
             All
           </Chip>
+          {['queue', 'watched'].map((key) => <Chip key={key} active={view === key}
+            onClick={() => update({ view: view === key ? null : key })}>{key === 'queue' ? 'Watch later' : 'Watched'}</Chip>)}
           <Chip active={view === 'inbox'} icon={Inbox} onClick={() => update({ view: view === 'inbox' ? null : 'inbox' })} count={stats?.inbox}>
             Inbox
           </Chip>
@@ -205,7 +208,8 @@ export function LibraryPage() {
       ) : (
         <>
           {filtered && <p className="mb-3 text-[13px] text-muted">{total} result{total === 1 ? '' : 's'}</p>}
-          <div className="columns-2 gap-3 sm:columns-3 lg:columns-4">
+          {view === 'queue' && <p className="mb-3 text-sm text-muted">Open an item to move it up or down in the full queue.</p>}
+          <div className={view === 'queue' ? 'grid grid-cols-2 items-start gap-3 sm:grid-cols-3 lg:grid-cols-4' : 'columns-2 gap-3 sm:columns-3 lg:columns-4'}>
             {items.map((it) => (
               <ItemCard key={it.id} item={it} onOpen={() => editors.item(it.id)} />
             ))}

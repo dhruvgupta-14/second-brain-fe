@@ -80,6 +80,8 @@ export function ItemSheet({ id, onClose }) {
       });
   }, [item]);
 
+  const queue = useAction('/items', (action) => api('/items/' + id + '/queue', { method:'POST', body:{ action } }));
+  const move = (action) => queue.mutate(action, { onSuccess: () => toast.success('Updated watch list'), onError: (e) => toast.error(errorText(e)) });
   const patch = useAction('/items', (body) => api(`/items/${id}`, { method: 'PATCH', body }));
   const trash = useAction('/items', (permanent) => api(`/items/${id}`, { method: 'DELETE', query: permanent ? { permanent: 'true' } : undefined }));
   const restore = useAction('/items', () => api(`/items/${id}/restore`, { method: 'POST' }));
@@ -193,6 +195,11 @@ export function ItemSheet({ id, onClose }) {
 
           {!inTrash && (
             <>
+              <div className="flex flex-wrap items-center gap-2">
+                {item.watchedAt && <p className="w-full text-sm text-muted">Watched {new Date(item.watchedAt).toLocaleDateString()}</p>}
+                {(item.queuePosition != null ? [['up','↑ Move up'],['down','↓ Move down'],['watched','Watched'],['remove','Remove from queue']] :
+                  [['add','Watch later']]).map(([key, label]) => <Button key={key} variant="soft" disabled={dirty || queue.isPending} onClick={() => move(key)}>{label}</Button>)}
+              </div>
               <Field label="My takeaway" htmlFor="takeaway">
                 <Textarea id="takeaway" value={f.takeaway} maxLength={5000} onChange={set('takeaway')} placeholder="What do you want to remember?" />
               </Field>
